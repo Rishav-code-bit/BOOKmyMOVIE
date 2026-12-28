@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a12">
+  <title>NOIR — Movies and showtimes</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090a12;
+      --panel: #11121d;
+      --panel-light: #171824;
+      --text: #f5f4fa;
+      --muted: #898998;
+      --line: rgba(255,255,255,.09);
+      --purple: #a78bfa;
+      --purple-bright: #c4b5fd;
+      --green: #64d9a1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 42% -20%, rgba(86,65,155,.2), transparent 49%),
+        var(--bg);
+      font-family: "DM Sans", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; }
+    .shell { max-width: 1500px; margin: 0 auto; padding: 0 42px 38px; }
+
+    header {
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; font: 800 17px Manrope, sans-serif; letter-spacing: .17em; }
+    .brand-mark {
+      width: 30px; height: 30px; display: grid; place-items: center;
+      border: 1px solid rgba(196,181,253,.42); border-radius: 9px;
+      color: var(--purple-bright); font-size: 15px; letter-spacing: 0;
+      background: linear-gradient(145deg, rgba(167,139,250,.2), rgba(167,139,250,.04));
+    }
+    .header-meta { display: flex; align-items: center; gap: 28px; color: #b4b3c0; font-size: 12px; }
+    .meta-item { display: flex; align-items: center; gap: 8px; }
+    .meta-item svg { color: #9995ae; }
+    .avatar {
+      width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
+      background: #282337; color: #d7cdf8; font-size: 11px; font-weight: 700;
+    }
+
+    .intro { padding: 34px 0 20px; display: flex; align-items: end; justify-content: space-between; gap: 20px; }
+    .eyebrow { color: var(--purple-bright); font-size: 10px; text-transform: uppercase; letter-spacing: .19em; font-weight: 700; }
+    h1 { font: 700 clamp(25px, 3vw, 35px)/1.2 Manrope, sans-serif; letter-spacing: -.045em; margin: 8px 0 7px; }
+    .subtitle { color: var(--muted); font-size: 13px; }
+    .stepper { display: flex; align-items: center; gap: 10px; color: #d6d4e0; font-size: 11px; white-space: nowrap; padding-bottom: 5px; }
+    .step-current { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; color: #100d19; background: var(--purple-bright); font-weight: 700; }
+    .step-line { width: 32px; height: 1px; background: #373544; }
+    .step-next { color: #777684; }
+
+    .selection-panel { margin-bottom: 13px; padding: 17px 19px; border: 1px solid var(--line); border-radius: 15px; background: rgba(17,18,29,.82); }
+    .selection-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 13px; }
+    .selection-title { font: 700 13px Manrope, sans-serif; }
+    .selection-note { color: #828190; font-size: 10px; }
+    .movie-list { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #49445d transparent; padding-bottom: 2px; }
+    .movie-option {
+      flex: 1 0 195px; min-width: 0; display: flex; align-items: center; gap: 11px; padding: 9px;
+      border: 1px solid rgba(255,255,255,.075); border-radius: 10px; color: var(--text);
+      background: rgba(255,255,255,.02); text-align: left; cursor: pointer; transition: border-color .16s, background .16s;
+    }
+    .movie-option:hover { border-color: rgba(196,181,253,.38); background: rgba(167,139,250,.06); }
+    .movie-option[aria-pressed="true"] { border-color: rgba(196,181,253,.75); background: rgba(167,139,250,.1); box-shadow: inset 0 0 0 1px rgba(167,139,250,.1); }
+    .movie-poster { position: relative; flex: 0 0 47px; height: 64px; overflow: hidden; border-radius: 6px; background: #242135; }
+    .movie-poster::before, .movie-poster::after { position: absolute; content: ""; }
+    .movie-poster img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
+    .poster-aurora { background: radial-gradient(ellipse at 50% 70%, #70c4d2 0 3%, transparent 35%), linear-gradient(155deg, #1a3444, #312047 55%, #10131d); }
+    .poster-aurora::before { width: 34px; height: 34px; left: 7px; top: 9px; border: 1px solid rgba(210,240,255,.65); border-radius: 50%; box-shadow: 0 0 15px rgba(112,196,210,.35); }
+    .poster-aurora::after { width: 56px; height: 18px; left: -4px; bottom: 8px; border-radius: 50%; background: linear-gradient(90deg, transparent, rgba(142,111,225,.7), transparent); transform: rotate(-17deg); }
+    .poster-quiet { background: radial-gradient(ellipse at 60% 48%, rgba(245,193,128,.72), transparent 16%), linear-gradient(145deg, #26352f, #a35c3f 60%, #29202b); }
+    .poster-quiet::before { width: 1px; height: 38px; left: 23px; bottom: 0; background: rgba(255,222,174,.7); }
+    .poster-quiet::after { width: 32px; height: 20px; left: 7px; bottom: 0; border-top: 1px solid rgba(255,222,174,.48); border-radius: 50% 50% 0 0; }
+    .poster-velvet { background: radial-gradient(ellipse at 50% 25%, rgba(236,161,96,.58), transparent 28%), linear-gradient(160deg, #24121d, #742b3f 55%, #160f19); }
+    .poster-velvet::before { width: 26px; height: 42px; left: 10px; top: 13px; border: 1px solid rgba(255,216,179,.52); border-radius: 50% 50% 6px 6px; transform: rotate(12deg); }
+    .poster-velvet::after { width: 48px; height: 1px; left: 0; bottom: 11px; background: rgba(244,181,130,.65); transform: rotate(-12deg); }
+    .movie-copy { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .movie-name { overflow: hidden; color: #f0eef6; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .movie-meta { color: #a09ead; font-size: 9px; }
+    .movie-rating { color: #d7cdf8; font-size: 9px; }
+    .movie-status { margin-top: 11px; color: #9694a3; font-size: 10px; }
+    .movie-status.error { color: #ffb6b6; }
+    .movie-attribution { margin-top: 7px; color: #777684; font-size: 9px; }
+    .movie-attribution a { color: #a8a2ba; text-decoration: underline; text-decoration-color: #555164; text-underline-offset: 2px; }
+    .screening-panel { padding-bottom: 15px; }
+    .screening-heading { align-items: center; }
+    .demo-note { margin: -3px 0 13px; color: #c5b88d; font-size: 9px; }
+    .venue-picker { display: grid; gap: 5px; }
+    .venue-picker label { color: #858494; font-size: 9px; text-transform: uppercase; letter-spacing: .1em; }
+    .venue-select {
+      min-width: 190px; padding: 8px 30px 8px 10px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px;
+      color: #dddbe7; background: #191925; font: 500 10px "DM Sans", sans-serif; cursor: pointer;
+    }
+    .screening-controls { display: grid; grid-template-columns: minmax(210px, .7fr) minmax(0, 1.3fr); gap: 18px; align-items: center; }
+    .control-label { margin-bottom: 8px; color: #858494; font-size: 9px; text-transform: uppercase; letter-spacing: .1em; }
+    .date-list, .time-list { display: flex; gap: 7px; }
+    .date-option, .time-option {
+      border: 1px solid rgba(255,255,255,.08); border-radius: 8px; color: #c6c4d0; background: rgba(255,255,255,.025);
+      cursor: pointer; transition: border-color .16s, background .16s, color .16s;
+    }
+    .date-option { flex: 1; min-width: 42px; min-height: 53px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 5px 3px; }
+    .date-weekday, .date-month { color: #858494; font-size: 8px; text-transform: uppercase; }
+    .date-number { color: #efedf6; font: 700 14px Manrope, sans-serif; }
+    .time-option { flex: 1; min-width: 65px; padding: 9px 5px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+    .date-option:hover, .time-option:hover { border-color: rgba(196,181,253,.44); }
+    .date-option[aria-pressed="true"], .time-option[aria-pressed="true"] { border-color: var(--purple); color: #f2edff; background: rgba(167,139,250,.15); box-shadow: inset 0 0 0 1px rgba(167,139,250,.12); }
+
+    .content { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(310px, .82fr); gap: 19px; align-items: stretch; }
+    .map-panel, .side-panel { min-width: 0; border: 1px solid var(--line); border-radius: 17px; background: rgba(17,18,29,.86); }
+    .map-panel { overflow: hidden; }
+    .map-heading { display: flex; align-items: center; justify-content: space-between; padding: 20px 23px 15px; }
+    .map-title { font: 700 14px Manrope, sans-serif; }
+    .map-hint { display: flex; align-items: center; gap: 7px; color: #9998a7; font-size: 10px; }
+    .map-hint svg { color: var(--purple-bright); }
+    .map-stage {
+      position: relative; margin: 0 13px; border-radius: 12px; overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 25%, rgba(118,91,201,.09), transparent 53%),
+        linear-gradient(180deg, #12121f 0%, #10111a 100%);
+    }
+    #seatMap { width: 100%; height: auto; display: block; }
+    .map-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 23px 18px; }
+    .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 17px; color: #aaa9b7; font-size: 10px; }
+    .legend-item { display: flex; align-items: center; gap: 7px; }
+    .legend-seat { width: 12px; height: 10px; border: 1px solid #6c6d7f; border-radius: 3px 3px 2px 2px; background: #303141; }
+    .legend-seat.selected { background: var(--purple); border-color: var(--purple-bright); }
+    .legend-seat.taken { background: #242531; border-color: #3a3b49; }
+    .legend-price { color: #858494; font-size: 10px; white-space: nowrap; }
+
+    .side-panel { padding: 20px; display: flex; flex-direction: column; }
+    .side-heading { display: flex; align-items: start; justify-content: space-between; margin-bottom: 14px; }
+    .side-title { font: 700 14px Manrope, sans-serif; }
+    .live-badge { display: flex; align-items: center; gap: 6px; color: #a5a4b2; font-size: 9px; }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px rgba(100,217,161,.6); }
+    .preview {
+      position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,.07); border-radius: 12px;
+      background: #0c0d16;
+    }
+    #viewPreview { display: block; width: 100%; aspect-ratio: 1.57; object-fit: cover; object-position: 50% 60%; filter: brightness(.82) saturate(.82); transform-origin: 50% 60%; transition: transform .35s ease; }
+    .preview::after { position: absolute; inset: 0; content: ""; pointer-events: none; background: linear-gradient(180deg, rgba(9,10,18,.2), transparent 35%, transparent 76%, rgba(9,10,18,.28)); }
+    .view-tag {
+      position: absolute; top: 11px; left: 11px; display: flex; align-items: center; gap: 6px;
+      padding: 6px 9px; border: 1px solid rgba(255,255,255,.1); border-radius: 7px;
+      color: #eceaf5; background: rgba(9,10,18,.68); backdrop-filter: blur(7px); font-size: 9px; z-index: 1;
+    }
+    .view-tag svg { color: var(--purple-bright); }
+    .zoom-controls {
+      position: absolute; right: 10px; bottom: 10px; z-index: 2; display: flex; align-items: center; gap: 3px;
+      padding: 4px; border: 1px solid rgba(255,255,255,.13); border-radius: 9px;
+      background: rgba(9,10,18,.78); backdrop-filter: blur(8px);
+    }
+    .zoom-control {
+      width: 27px; height: 27px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px;
+      color: #eeebf7; background: transparent; cursor: pointer;
+    }
+    .zoom-control:hover:not(:disabled) { background: rgba(196,181,253,.16); }
+    .zoom-control:disabled { color: #626171; cursor: default; }
+    .zoom-value { min-width: 39px; color: #dedbe9; text-align: center; font-size: 9px; font-variant-numeric: tabular-nums; }
+    .preview-caption { margin: 9px 1px 17px; color: #92919f; font-size: 10px; }
+    .photo-credit { margin: -10px 1px 16px; color: #777684; font-size: 9px; }
+    .photo-credit a { color: #a8a2ba; text-decoration: underline; text-decoration-color: #555164; text-underline-offset: 2px; }
+    .selected-card { padding: 15px; border: 1px solid rgba(255,255,255,.075); border-radius: 11px; background: rgba(255,255,255,.025); }
+    .selected-top { display: flex; justify-content: space-between; align-items: center; }
+    .selected-label { color: #92919f; font-size: 10px; }
+    .selected-price { color: #f3efff; font: 700 17px Manrope, sans-serif; }
+    .selected-seat { margin-top: 6px; font: 700 20px Manrope, sans-serif; letter-spacing: -.03em; }
+    .selected-seat span { color: #9c9baa; font: 500 11px "DM Sans", sans-serif; letter-spacing: 0; margin-left: 5px; }
+    .features { display: flex; gap: 8px; margin-top: 12px; }
+    .feature {
+      display: flex; align-items: center; gap: 5px; padding: 6px 8px; border-radius: 6px;
+      color: #aaa8b8; background: rgba(255,255,255,.045); font-size: 9px;
+    }
+    .feature svg { color: #b9a6f9; }
+    .summary { display: flex; justify-content: space-between; padding: 14px 2px 12px; color: #a6a4b2; font-size: 11px; }
+    .summary strong { color: #efedf5; font-weight: 600; }
+    .continue {
+      width: 100%; min-height: 46px; border: 0; border-radius: 9px; cursor: pointer;
+      color: #171223; background: linear-gradient(100deg, #c4b5fd, #a78bfa);
+      font: 700 12px Manrope, sans-serif; box-shadow: 0 5px 22px rgba(167,139,250,.16);
+      transition: transform .18s ease, filter .18s ease;
+    }
+    .continue:hover { filter: brightness(1.09); transform: translateY(-1px); }
+    .continue:active { transform: translateY(0); }
+    .secure-note { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 10px; color: #777684; font-size: 9px; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; z-index: 3; transform: translate(-50%, 12px);
+      opacity: 0; pointer-events: none; padding: 12px 17px; border: 1px solid rgba(196,181,253,.22);
+      border-radius: 9px; color: #eeebf7; background: #1b1927; box-shadow: 0 8px 30px #0008;
+      font-size: 12px; transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    .seat { cursor: pointer; outline: none; }
+    .seat .seat-back { fill: #303140; stroke: #555669; stroke-width: 1.2; transition: fill .15s, stroke .15s, filter .15s; }
+    .seat .seat-bottom { fill: #242533; stroke: #4a4b5c; stroke-width: 1; transition: fill .15s, stroke .15s; }
+    .seat:hover .seat-back, .seat:focus-visible .seat-back { fill: #645794; stroke: #c4b5fd; filter: drop-shadow(0 0 5px rgba(167,139,250,.45)); }
+    .seat.available .seat-back { fill: #353647; stroke: #656679; }
+    .seat.available .seat-bottom { fill: #292a3a; stroke: #555669; }
+    .seat.selected .seat-back { fill: #a78bfa; stroke: #e0d7ff; filter: drop-shadow(0 0 7px rgba(167,139,250,.55)); }
+    .seat.selected .seat-bottom { fill: #8668dc; stroke: #c4b5fd; }
+    .seat.taken { cursor: not-allowed; }
+    .seat.taken .seat-back { fill: #20212b; stroke: #333441; }
+    .seat.taken .seat-bottom { fill: #191a23; stroke: #2d2e3a; }
+    .seat-label { fill: #8d8c9a; font: 9px "DM Sans", sans-serif; text-anchor: middle; }
+    .row-label { fill: #777786; font: 9px "DM Sans", sans-serif; text-anchor: end; }
+
+    @media (max-width: 900px) {
+      .shell { padding: 0 22px 28px; }
+      .content { grid-template-columns: minmax(0, 1.3fr) minmax(280px, .8fr); gap: 13px; }
+      .side-panel { padding: 16px; }
+      .map-heading { padding-left: 17px; padding-right: 17px; }
+      .map-footer { padding-left: 17px; padding-right: 17px; }
+      .legend { gap: 11px; }
+    }
+    @media (max-width: 700px) {
+      .shell { padding: 0 14px 25px; }
+      header { height: 67px; }
+      .header-meta { gap: 12px; }
+      .meta-item { font-size: 10px; }
+      .avatar { width: 30px; height: 30px; }
+      .intro { padding: 25px 1px 20px; align-items: start; flex-direction: column; gap: 13px; }
+      .stepper { align-self: stretch; }
+      .selection-panel { padding: 15px 13px; }
+      .screening-controls { grid-template-columns: 1fr; gap: 13px; }
+      .screening-heading { align-items: start; flex-direction: column; }
+      .venue-picker, .venue-select { width: 100%; }
+      .time-list { overflow-x: auto; padding-bottom: 3px; }
+      .time-option { flex: 0 0 auto; min-width: 73px; }
+      .content { grid-template-columns: 1fr; }
+      .map-stage { margin: 0 8px; }
+      .side-panel { padding: 18px; }
+      .preview { max-height: 300px; }
+      #viewPreview { max-height: 300px; }
+    }
+    @media (max-width: 420px) {
+      .shell { padding-left: 10px; padding-right: 10px; }
+      .header-meta .meta-item:first-child { display: none; }
+      .map-heading { padding: 16px 13px 12px; }
+      .map-hint { font-size: 9px; }
+      .map-footer { align-items: start; flex-direction: column; padding: 13px 14px 15px; }
+      .legend { gap: 12px; }
+      .legend-price { align-self: end; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark">N</span> NOIR</div>
+      <div class="header-meta">
+        <div class="meta-item" id="headerLocation">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9" r="2.3" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span id="headerLocationText">Hyderabad, India · sample venues</span>
+        </div>
+        <div class="meta-item" id="headerScreening">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span id="headerDateTime">Today · 8:15 PM</span>
+        </div>
+        <div class="avatar" aria-label="Profile">RK</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <div class="eyebrow">A better night starts here</div>
+          <h1 id="page-title">Find your next movie</h1>
+          <div class="subtitle"><span id="activeMovieTitle">Loading now-playing titles…</span> <span aria-hidden="true">·</span> <span id="activeMovieMeta">India · TMDB</span></div>
+        </div>
+        <div class="stepper" aria-label="Booking progress">
+          <span class="step-current">1</span><span>Movie</span><span class="step-line"></span>
+          <span class="step-next">2 &nbsp; Showtime</span><span class="step-line"></span><span class="step-next">3 &nbsp; Seats</span>
+        </div>
+      </section>
+
+      <section class="selection-panel" aria-labelledby="movies-heading">
+        <div class="selection-heading">
+          <div class="selection-title" id="movies-heading">Now showing</div>
+          <div class="selection-note">Current theatrical releases · India</div>
+        </div>
+        <div class="movie-list" id="movieList" role="group" aria-label="Choose a movie"></div>
+        <div class="movie-status" id="movieStatus" role="status" aria-live="polite">Connecting to the India now-playing catalog…</div>
+        <div class="movie-attribution">This product uses the <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">TMDB API</a> but is not endorsed or certified by TMDB.</div>
+      </section>
+
+      <section class="selection-panel screening-panel" aria-labelledby="screening-heading">
+        <div class="selection-heading screening-heading">
+          <div>
+            <div class="selection-title" id="screening-heading">Choose a screening</div>
+            <div class="selection-note" id="screeningNote">Pick a date and time that works for you</div>
+          </div>
+          <div class="venue-picker">
+            <label for="cinemaSelect">Choose a theater</label>
+            <select class="venue-select" id="cinemaSelect">
+              <option value="downtown" data-location="Hyderabad, India · sample venues" data-screen="Demo screen 04" data-format="IMAX Laser">Sample theater · Downtown · Screen 04 · IMAX Laser</option>
+              <option value="riverside" data-location="Hyderabad, India · sample venues" data-screen="Demo screen 02" data-format="Dolby Atmos">Sample theater · Riverside · Screen 02 · Dolby Atmos</option>
+              <option value="midtown" data-location="Hyderabad, India · sample venues" data-screen="Demo screen 01" data-format="Laser">Sample theater · Midtown · Screen 01 · Laser</option>
+            </select>
+          </div>
+        </div>
+        <div class="demo-note">Theaters, showtimes, seat availability, and prices are sample data. TMDB does not provide live cinema schedules or ticket inventory.</div>
+        <div class="screening-controls">
+          <div>
+            <div class="control-label">Pick a day</div>
+            <div class="date-list" id="dateList" role="group" aria-label="Choose a date"></div>
+          </div>
+          <div>
+            <div class="control-label">Available showtimes</div>
+            <div class="time-list" role="group" aria-label="Choose a showtime">
+              <button class="time-option" type="button" data-time="4:45 PM" aria-pressed="false">4:45 PM</button>
+              <button class="time-option" type="button" data-time="6:30 PM" aria-pressed="false">6:30 PM</button>
+              <button class="time-option" type="button" data-time="8:15 PM" aria-pressed="true">8:15 PM</button>
+              <button class="time-option" type="button" data-time="10:00 PM" aria-pressed="false">10:00 PM</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="content" aria-label="Seat selection">
+        <section class="map-panel" aria-labelledby="map-title">
+          <div class="map-heading">
+            <div class="map-title" id="map-title">Screen 04 · IMAX Laser</div>
+            <div class="map-hint">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 18V6m0 0L7 11m5-5 5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Screen this way
+            </div>
+          </div>
+          <div class="map-stage">
+            <svg id="seatMap" viewBox="0 0 780 500" role="group" aria-label="Interactive seat map"></svg>
+          </div>
+          <div class="map-footer">
+            <div class="legend" aria-label="Seat legend">
+              <span class="legend-item"><span class="legend-seat"></span>Available</span>
+              <span class="legend-item"><span class="legend-seat selected"></span>Your seat</span>
+              <span class="legend-item"><span class="legend-seat taken"></span>Unavailable</span>
+            </div>
+            <div class="legend-price">Prices from <strong>$12</strong></div>
+          </div>
+        </section>
+
+        <aside class="side-panel" aria-labelledby="preview-title">
+          <div class="side-heading">
+            <div class="side-title" id="preview-title">Your view</div>
+            <div class="live-badge"><span class="live-dot"></span>Seat preview</div>
+          </div>
+          <div class="preview">
+            <img id="viewPreview" src="assets/cinema-eye-view.jpg" alt="Cinema screen and seat rows from an eye-level viewpoint">
+            <div class="view-tag">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.7"/></svg>
+              <span id="viewTag">Eye level · E6</span>
+            </div>
+            <div class="zoom-controls" role="group" aria-label="View zoom controls">
+              <button class="zoom-control" id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out" disabled>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <output class="zoom-value" id="zoomValue" aria-live="polite">100%</output>
+              <button class="zoom-control" id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-7-7h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <button class="zoom-control" id="zoomReset" type="button" aria-label="Reset zoom" title="Reset zoom">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 5v5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="preview-caption" id="previewCaption">Approximate eye-level view from row E, seat 6.</div>
+          <div class="photo-credit">Auditorium photo by <a href="https://unsplash.com/@adhitya_2505" target="_blank" rel="noreferrer">Adhitya Sibikumar</a> on Unsplash</div>
+          <div class="selected-card" aria-live="polite">
+            <div class="selected-top">
+              <div class="selected-label">Selected seat</div>
+              <div class="selected-price" id="seatPrice">$16</div>
+            </div>
+            <div class="selected-seat" id="seatName">E6 <span>· Premium</span></div>
+            <div class="features">
+              <span class="feature">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V9a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10M4 14h16M7 6V4m10 2V4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                Extra legroom
+              </span>
+              <span class="feature">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 18V9l7-5 7 5v9M9 18v-5h6v5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                Sweet spot
+              </span>
+            </div>
+          </div>
+          <div class="summary"><span>1 ticket <span id="ticketType">· Premium</span></span><strong id="summaryPrice">$16.00</strong></div>
+          <button class="continue" id="continueButton" type="button">Continue · $16.00</button>
+          <div class="secure-note">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.7"/></svg>
+            Demo experience · no purchase made
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const svgNS = "http://www.w3.org/2000/svg";
+      const map = document.getElementById("seatMap");
+      const preview = document.getElementById("viewPreview");
+      const rows = "ABCDEFGHI";
+      const columns = 12;
+      const taken = new Set(["A2", "A3", "A10", "B5", "B9", "C1", "C2", "C11", "D4", "D8", "E2", "E10", "F1", "F7", "G4", "G5", "H9", "I3"]);
+      const genres = {
+        12: "Adventure", 14: "Fantasy", 16: "Animation", 18: "Drama", 27: "Horror",
+        28: "Action", 35: "Comedy", 36: "History", 53: "Thriller", 80: "Crime",
+        99: "Documentary", 878: "Sci-fi", 9648: "Mystery", 10402: "Music",
+        10749: "Romance", 10751: "Family", 10752: "War", 10770: "TV"
+      };
+      let selectedSeat = "E6";
+      let viewZoom = 1;
+      let selectedDate = new Date();
+      selectedDate.setHours(0, 0, 0, 0);
+      let selectedTime = "8:15 PM";
+      let toastTimer;
+
+      function element(tag, attributes, parent) {
+        const node = document.createElementNS(svgNS, tag);
+        Object.entries(attributes || {}).forEach(([key, value]) => node.setAttribute(key, value));
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      function drawMap() {
+        const defs = element("defs", {}, map);
+        const glow = element("linearGradient", { id: "screenGlow", x1: "0", x2: "0", y1: "0", y2: "1" }, defs);
+        element("stop", { offset: "0", "stop-color": "#d8ccff", "stop-opacity": ".2" }, glow);
+        element("stop", { offset: "1", "stop-color": "#a78bfa", "stop-opacity": "0" }, glow);
+
+        element("path", { d: "M175 49 Q390 20 605 49 L637 87 Q390 58 143 87 Z", fill: "#211d30", stroke: "#51476e", "stroke-width": "1" }, map);
+        element("path", { d: "M188 49 Q390 25 592 49 L613 75 Q390 51 167 75 Z", fill: "#b9a5ff", opacity: ".09" }, map);
+        element("path", { d: "M212 69 L568 69 L579 76 L201 76 Z", fill: "#ded5ff", opacity: ".92", filter: "drop-shadow(0 4px 12px rgba(167,139,250,.3))" }, map);
+        const screenText = element("text", { x: "390", y: "100", fill: "#858296", "font-size": "9", "font-family": "DM Sans, sans-serif", "text-anchor": "middle", "letter-spacing": "2" }, map);
+        screenText.textContent = "CINEMA SCREEN";
+
+        element("path", { d: "M170 100 L90 442 Q390 489 690 442 L610 100", fill: "none", stroke: "#282837", "stroke-width": "1" }, map);
+        element("path", { d: "M170 100 L90 442 M610 100 L690 442", fill: "none", stroke: "#343343", "stroke-width": "1" }, map);
+        element("path", { d: "M156 133 L115 404 M624 133 L665 404", fill: "none", stroke: "#222330", "stroke-width": "14", opacity: ".8" }, map);
+        element("path", { d: "M174 101 L112 384 M606 101 L668 384", fill: "none", stroke: "#a78bfa", "stroke-width": "1", opacity: ".12" }, map);
+        element("ellipse", { cx: "390", cy: "404", rx: "294", ry: "34", fill: "#8e77ce", opacity: ".035" }, map);
+
+        for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
+          const progress = rowIndex / (rows.length - 1);
+          const y = 154 + rowIndex * 35;
+          const halfWidth = 160 + progress * 114;
+          const step = (halfWidth * 2) / (columns - 1);
+          const label = element("text", { x: String(390 - halfWidth - 13), y: String(y + 4), class: "row-label" }, map);
+          label.textContent = rows[rowIndex];
+          for (let col = 1; col <= columns; col++) {
+            const id = rows[rowIndex] + col;
+            const x = 390 - halfWidth + step * (col - 1);
+            const group = element("g", {
+              class: "seat " + (taken.has(id) ? "taken" : "available") + (id === selectedSeat ? " selected" : ""),
+              transform: "translate(" + x.toFixed(1) + " " + y + ")",
+              tabindex: taken.has(id) ? "-1" : "0",
+              role: "button",
+              "aria-label": "Row " + rows[rowIndex] + ", seat " + col + (taken.has(id) ? ", unavailable" : ""),
+              "aria-pressed": id === selectedSeat ? "true" : "false",
+              "data-seat": id
+            }, map);
+            element("path", { class: "seat-back", d: "M-8 -7 Q-8 -10 -5 -10 H5 Q8 -10 8 -7 V3 Q8 6 5 6 H-5 Q-8 6 -8 3 Z" }, group);
+            element("path", { class: "seat-bottom", d: "M-7 6 H7 L6 10 H-6 Z" }, group);
+            if (!taken.has(id)) {
+              group.addEventListener("click", () => selectSeat(id));
+              group.addEventListener("keydown", event => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  selectSeat(id);
+                }
+              });
+            }
+          }
+        }
+        const rowText = element("text", { x: "390", y: "486", fill: "#666675", "font-size": "9", "font-family": "DM Sans, sans-serif", "text-anchor": "middle", "letter-spacing": "1.5" }, map);
+        rowText.textContent = "BACK OF AUDITORIUM";
+      }
+
+      function updateScreeningDetails() {
+        const isToday = selectedDate.toDateString() === new Date().toDateString();
+        const dayLabel = isToday
+          ? "Today"
+          : selectedDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+        const dateTime = dayLabel + " · " + selectedTime;
+        document.getElementById("headerDateTime").textContent = dateTime;
+        document.getElementById("screeningNote").textContent =
+          document.getElementById("activeMovieTitle").textContent + " · " + dateTime;
+      }
+
+      function renderDates() {
+        const list = document.getElementById("dateList");
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        for (let offset = 0; offset < 4; offset++) {
+          const date = new Date(today);
+          date.setDate(today.getDate() + offset);
+          const button = document.createElement("button");
+          button.className = "date-option";
+          button.type = "button";
+          button.setAttribute("aria-pressed", String(offset === 0));
+          button.setAttribute("aria-label", date.toLocaleDateString("en-US", {
+            weekday: "long", month: "long", day: "numeric"
+          }));
+          const weekday = document.createElement("span");
+          weekday.className = "date-weekday";
+          weekday.textContent = offset === 0
+            ? "Today"
+            : offset === 1
+              ? "Tmrw"
+              : date.toLocaleDateString("en-US", { weekday: "short" });
+          const number = document.createElement("span");
+          number.className = "date-number";
+          number.textContent = String(date.getDate());
+          const month = document.createElement("span");
+          month.className = "date-month";
+          month.textContent = date.toLocaleDateString("en-US", { month: "short" });
+          button.append(weekday, number, month);
+          button.addEventListener("click", () => {
+            selectedDate = date;
+            list.querySelectorAll(".date-option").forEach(option => {
+              option.setAttribute("aria-pressed", String(option === button));
+            });
+            updateScreeningDetails();
+          });
+          list.appendChild(button);
+        }
+      }
+
+      function movieMeta(movie) {
+        const genreList = Array.isArray(movie.genre_ids)
+          ? movie.genre_ids.map(id => genres[id]).filter(Boolean).slice(0, 2)
+          : [];
+        const releaseYear = movie.release_date ? movie.release_date.slice(0, 4) : "";
+        return [genreList.join(" · ") || "Now playing", releaseYear].filter(Boolean).join(" · ");
+      }
+
+      function renderMovies(movies) {
+        const list = document.getElementById("movieList");
+        const status = document.getElementById("movieStatus");
+        const validMovies = movies.filter(movie => movie && Number.isInteger(movie.id) && movie.title);
+        if (!validMovies.length) throw new Error("TMDB returned no now-playing titles for India.");
+
+        list.replaceChildren();
+        validMovies.forEach(movie => {
+          const button = document.createElement("button");
+          button.className = "movie-option";
+          button.type = "button";
+          button.dataset.title = movie.title;
+          button.dataset.meta = movieMeta(movie);
+          button.setAttribute("aria-pressed", "false");
+
+          const poster = document.createElement("span");
+          poster.className = "movie-poster";
+          poster.setAttribute("aria-hidden", "true");
+          if (movie.poster_path) {
+            const image = document.createElement("img");
+            image.src = "https://image.tmdb.org/t/p/w342" + movie.poster_path;
+            image.alt = "";
+            image.loading = "lazy";
+            poster.appendChild(image);
+          }
+
+          const copy = document.createElement("span");
+          copy.className = "movie-copy";
+          const title = document.createElement("span");
+          title.className = "movie-name";
+          title.textContent = movie.title;
+          const meta = document.createElement("span");
+          meta.className = "movie-meta";
+          meta.textContent = button.dataset.meta;
+          const rating = document.createElement("span");
+          rating.className = "movie-rating";
+          rating.textContent = Number.isFinite(movie.vote_average)
+            ? "★ " + movie.vote_average.toFixed(1) + " · TMDB"
+            : "Now playing";
+          copy.append(title, meta, rating);
+          button.append(poster, copy);
+          button.addEventListener("click", () => selectMovie(button));
+          list.appendChild(button);
+        });
+
+        selectMovie(list.querySelector(".movie-option"));
+        status.classList.remove("error");
+        status.textContent = "Showing " + validMovies.length + " movies now playing in India.";
+      }
+
+      async function loadMovies() {
+        const status = document.getElementById("movieStatus");
+        try {
+          const response = await fetch("/api/movies", {
+            headers: { Accept: "application/json" }
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "TMDB request failed with status " + response.status + ".");
+          if (!Array.isArray(data.results)) throw new Error("TMDB returned an invalid movie list.");
+          renderMovies(data.results);
+        } catch (error) {
+          console.error("Could not load TMDB movies:", error);
+          document.getElementById("movieList").replaceChildren();
+          document.getElementById("activeMovieTitle").textContent = "Live movie data unavailable";
+          document.getElementById("activeMovieMeta").textContent = "TMDB · India";
+          status.classList.add("error");
+          status.textContent = "Could not load live movies: " + error.message +
+            " Start server.js with TMDB_READ_ACCESS_TOKEN configured.";
+          updateScreeningDetails();
+        }
+      }
+
+      function selectMovie(button) {
+        if (!button) return;
+        document.querySelectorAll(".movie-option").forEach(option => {
+          option.setAttribute("aria-pressed", String(option === button));
+        });
+        document.getElementById("activeMovieTitle").textContent = button.dataset.title;
+        document.getElementById("activeMovieMeta").textContent = button.dataset.meta;
+        updateScreeningDetails();
+      }
+
+      function priceFor(id) {
+        const row = rows.indexOf(id.charAt(0));
+        if (row < 3) return { price: 12, tier: "Standard" };
+        if (row < 6) return { price: 16, tier: "Premium" };
+        return { price: 20, tier: "VIP" };
+      }
+
+      function drawView(id) {
+        const row = rows.indexOf(id.charAt(0));
+        const seatNumber = Number(id.slice(1));
+        const seatZoom = 1.16 - (row / (rows.length - 1)) * 0.08;
+        const zoom = seatZoom * viewZoom;
+        const panX = (6.5 - seatNumber) * 3;
+        const panY = (row - 4) * 0.7;
+        preview.style.transform = "translate(" + panX + "px, " + panY + "px) scale(" + zoom + ")";
+      }
+
+      function setViewZoom(zoom) {
+        viewZoom = Math.min(2.5, Math.max(1, zoom));
+        document.getElementById("zoomValue").textContent = Math.round(viewZoom * 100) + "%";
+        document.getElementById("zoomOut").disabled = viewZoom === 1;
+        document.getElementById("zoomIn").disabled = viewZoom === 2.5;
+        drawView(selectedSeat);
+      }
+
+      function selectSeat(id) {
+        if (taken.has(id)) return;
+        selectedSeat = id;
+        map.querySelectorAll(".seat").forEach(seat => {
+          const isSelected = seat.dataset.seat === id;
+          seat.classList.toggle("selected", isSelected);
+          seat.setAttribute("aria-pressed", String(isSelected));
+        });
+        const { price, tier } = priceFor(id);
+        document.getElementById("seatName").innerHTML = id + " <span>· " + tier + "</span>";
+        document.getElementById("seatPrice").textContent = "$" + price;
+        document.getElementById("ticketType").textContent = "· " + tier;
+        document.getElementById("summaryPrice").textContent = "$" + price.toFixed(2);
+        document.getElementById("continueButton").textContent = "Continue · $" + price.toFixed(2);
+        document.getElementById("viewTag").textContent = "Eye level · " + id;
+        document.getElementById("previewCaption").textContent = "Approximate eye-level view from row " + id.charAt(0) + ", seat " + id.slice(1) + ".";
+        drawView(id);
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2800);
+      }
+
+      drawMap();
+      renderDates();
+      drawView(selectedSeat);
+      document.querySelectorAll(".movie-option").forEach(button => {
+        button.addEventListener("click", () => selectMovie(button));
+      });
+      document.querySelectorAll(".time-option").forEach(button => {
+        button.addEventListener("click", () => {
+          selectedTime = button.dataset.time;
+          document.querySelectorAll(".time-option").forEach(option => {
+            option.setAttribute("aria-pressed", String(option === button));
+          });
+          updateScreeningDetails();
+        });
+      });
+      document.getElementById("cinemaSelect").addEventListener("change", event => {
+        const option = event.target.options[event.target.selectedIndex];
+        document.getElementById("headerLocationText").textContent = option.dataset.location;
+        document.getElementById("map-title").textContent =
+          option.dataset.screen + " · " + option.dataset.format;
+      });
+      updateScreeningDetails();
+      document.getElementById("zoomIn").addEventListener("click", () => setViewZoom(viewZoom + 0.25));
+      document.getElementById("zoomOut").addEventListener("click", () => setViewZoom(viewZoom - 0.25));
+      document.getElementById("zoomReset").addEventListener("click", () => setViewZoom(1));
+      document.getElementById("continueButton").addEventListener("click", () => {
+        showToast("Seat " + selectedSeat + " is ready for checkout.");
+      });
+      loadMovies();
+    })();
+  </script>
+</body>
+</html>
