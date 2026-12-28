@@ -2,722 +2,869 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090a12">
-  <title>NOIR — Movies and showtimes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111a1b">
+  <title>Night Shift — City Courier</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #090a12;
-      --panel: #11121d;
-      --panel-light: #171824;
-      --text: #f5f4fa;
-      --muted: #898998;
-      --line: rgba(255,255,255,.09);
-      --purple: #a78bfa;
-      --purple-bright: #c4b5fd;
-      --green: #64d9a1;
+      --ink: #e8eee8;
+      --muted: #9daaa5;
+      --mint: #b7f36b;
+      --glass: rgba(13, 22, 23, .83);
+      --stroke: rgba(222, 243, 232, .13);
     }
 
     * { box-sizing: border-box; }
-
+    html, body { width: 100%; height: 100%; }
     body {
       margin: 0;
-      min-width: 320px;
-      min-height: 100vh;
-      color: var(--text);
-      background:
-        radial-gradient(ellipse at 42% -20%, rgba(86,65,155,.2), transparent 49%),
-        var(--bg);
-      font-family: "DM Sans", sans-serif;
+      overflow: hidden;
+      color: var(--ink);
+      background: #10191a;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
       -webkit-font-smoothing: antialiased;
+      user-select: none;
     }
-
     button { font: inherit; }
-    .shell { max-width: 1500px; margin: 0 auto; padding: 0 42px 38px; }
-
-    header {
-      height: 82px;
+    #city {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: .14;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+    }
+    .topbar {
+      position: fixed;
+      z-index: 3;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 72px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid var(--line);
+      padding: 0 30px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(7,12,13,.83), rgba(7,12,13,.3));
     }
-
-    .brand { display: flex; align-items: center; gap: 11px; font: 800 17px Manrope, sans-serif; letter-spacing: .17em; }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-mark {
-      width: 30px; height: 30px; display: grid; place-items: center;
-      border: 1px solid rgba(196,181,253,.42); border-radius: 9px;
-      color: var(--purple-bright); font-size: 15px; letter-spacing: 0;
-      background: linear-gradient(145deg, rgba(167,139,250,.2), rgba(167,139,250,.04));
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(183,243,107,.4);
+      border-radius: 11px;
+      color: var(--mint);
+      background: rgba(183,243,107,.08);
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: -.08em;
     }
-    .header-meta { display: flex; align-items: center; gap: 28px; color: #b4b3c0; font-size: 12px; }
-    .meta-item { display: flex; align-items: center; gap: 8px; }
-    .meta-item svg { color: #9995ae; }
-    .avatar {
-      width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
-      background: #282337; color: #d7cdf8; font-size: 11px; font-weight: 700;
-    }
+    .brand-name { font-size: 12px; font-weight: 800; letter-spacing: .22em; }
+    .brand-sub { margin-top: 3px; color: #8d9993; font-size: 8px; letter-spacing: .2em; }
+    .top-right { display: flex; align-items: center; gap: 22px; }
+    .district { color: #d3ddd6; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+    .district span { color: var(--mint); }
+    .clock { color: #aab4ae; font: 600 11px ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .status-lamp { width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 12px #b7f36b99; }
 
-    .intro { padding: 34px 0 20px; display: flex; align-items: end; justify-content: space-between; gap: 20px; }
-    .eyebrow { color: var(--purple-bright); font-size: 10px; text-transform: uppercase; letter-spacing: .19em; font-weight: 700; }
-    h1 { font: 700 clamp(25px, 3vw, 35px)/1.2 Manrope, sans-serif; letter-spacing: -.045em; margin: 8px 0 7px; }
-    .subtitle { color: var(--muted); font-size: 13px; }
-    .stepper { display: flex; align-items: center; gap: 10px; color: #d6d4e0; font-size: 11px; white-space: nowrap; padding-bottom: 5px; }
-    .step-current { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; color: #100d19; background: var(--purple-bright); font-weight: 700; }
-    .step-line { width: 32px; height: 1px; background: #373544; }
-    .step-next { color: #777684; }
+    .mission-card, .map-card, .speed-card, .help-card {
+      position: fixed;
+      z-index: 2;
+      border: 1px solid var(--stroke);
+      border-radius: 13px;
+      background: var(--glass);
+      box-shadow: 0 12px 35px rgba(0,0,0,.24);
+      backdrop-filter: blur(13px);
+    }
+    .mission-card { top: 91px; left: 26px; width: 270px; padding: 16px; }
+    .card-label { color: #97a49c; font-size: 8px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .mission-title { margin: 7px 0 5px; font-size: 16px; font-weight: 750; letter-spacing: -.035em; }
+    .mission-copy { color: #aab5ae; font-size: 10px; line-height: 1.55; }
+    .mission-progress { display: flex; align-items: center; gap: 9px; margin-top: 14px; }
+    .progress-track { height: 4px; flex: 1; overflow: hidden; border-radius: 9px; background: rgba(255,255,255,.12); }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--mint); transition: width .3s ease; }
+    .progress-text { color: var(--mint); font: 700 10px ui-monospace, monospace; }
+    .target-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 11px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
+    .target-name { color: #d8e0da; font-size: 10px; }
+    .target-distance { color: #c4d2c8; font: 600 10px ui-monospace, monospace; white-space: nowrap; }
 
-    .selection-panel { margin-bottom: 13px; padding: 17px 19px; border: 1px solid var(--line); border-radius: 15px; background: rgba(17,18,29,.82); }
-    .selection-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 13px; }
-    .selection-title { font: 700 13px Manrope, sans-serif; }
-    .selection-note { color: #828190; font-size: 10px; }
-    .movie-list { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #49445d transparent; padding-bottom: 2px; }
-    .movie-option {
-      flex: 1 0 195px; min-width: 0; display: flex; align-items: center; gap: 11px; padding: 9px;
-      border: 1px solid rgba(255,255,255,.075); border-radius: 10px; color: var(--text);
-      background: rgba(255,255,255,.02); text-align: left; cursor: pointer; transition: border-color .16s, background .16s;
-    }
-    .movie-option:hover { border-color: rgba(196,181,253,.38); background: rgba(167,139,250,.06); }
-    .movie-option[aria-pressed="true"] { border-color: rgba(196,181,253,.75); background: rgba(167,139,250,.1); box-shadow: inset 0 0 0 1px rgba(167,139,250,.1); }
-    .movie-poster { position: relative; flex: 0 0 47px; height: 64px; overflow: hidden; border-radius: 6px; background: #242135; }
-    .movie-poster::before, .movie-poster::after { position: absolute; content: ""; }
-    .movie-poster img { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; }
-    .poster-aurora { background: radial-gradient(ellipse at 50% 70%, #70c4d2 0 3%, transparent 35%), linear-gradient(155deg, #1a3444, #312047 55%, #10131d); }
-    .poster-aurora::before { width: 34px; height: 34px; left: 7px; top: 9px; border: 1px solid rgba(210,240,255,.65); border-radius: 50%; box-shadow: 0 0 15px rgba(112,196,210,.35); }
-    .poster-aurora::after { width: 56px; height: 18px; left: -4px; bottom: 8px; border-radius: 50%; background: linear-gradient(90deg, transparent, rgba(142,111,225,.7), transparent); transform: rotate(-17deg); }
-    .poster-quiet { background: radial-gradient(ellipse at 60% 48%, rgba(245,193,128,.72), transparent 16%), linear-gradient(145deg, #26352f, #a35c3f 60%, #29202b); }
-    .poster-quiet::before { width: 1px; height: 38px; left: 23px; bottom: 0; background: rgba(255,222,174,.7); }
-    .poster-quiet::after { width: 32px; height: 20px; left: 7px; bottom: 0; border-top: 1px solid rgba(255,222,174,.48); border-radius: 50% 50% 0 0; }
-    .poster-velvet { background: radial-gradient(ellipse at 50% 25%, rgba(236,161,96,.58), transparent 28%), linear-gradient(160deg, #24121d, #742b3f 55%, #160f19); }
-    .poster-velvet::before { width: 26px; height: 42px; left: 10px; top: 13px; border: 1px solid rgba(255,216,179,.52); border-radius: 50% 50% 6px 6px; transform: rotate(12deg); }
-    .poster-velvet::after { width: 48px; height: 1px; left: 0; bottom: 11px; background: rgba(244,181,130,.65); transform: rotate(-12deg); }
-    .movie-copy { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-    .movie-name { overflow: hidden; color: #f0eef6; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
-    .movie-meta { color: #a09ead; font-size: 9px; }
-    .movie-rating { color: #d7cdf8; font-size: 9px; }
-    .movie-status { margin-top: 11px; color: #9694a3; font-size: 10px; }
-    .movie-status.error { color: #ffb6b6; }
-    .movie-attribution { margin-top: 7px; color: #777684; font-size: 9px; }
-    .movie-attribution a { color: #a8a2ba; text-decoration: underline; text-decoration-color: #555164; text-underline-offset: 2px; }
-    .screening-panel { padding-bottom: 15px; }
-    .screening-heading { align-items: center; }
-    .demo-note { margin: -3px 0 13px; color: #c5b88d; font-size: 9px; }
-    .venue-picker { display: grid; gap: 5px; }
-    .venue-picker label { color: #858494; font-size: 9px; text-transform: uppercase; letter-spacing: .1em; }
-    .venue-select {
-      min-width: 190px; padding: 8px 30px 8px 10px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px;
-      color: #dddbe7; background: #191925; font: 500 10px "DM Sans", sans-serif; cursor: pointer;
-    }
-    .screening-controls { display: grid; grid-template-columns: minmax(210px, .7fr) minmax(0, 1.3fr); gap: 18px; align-items: center; }
-    .control-label { margin-bottom: 8px; color: #858494; font-size: 9px; text-transform: uppercase; letter-spacing: .1em; }
-    .date-list, .time-list { display: flex; gap: 7px; }
-    .date-option, .time-option {
-      border: 1px solid rgba(255,255,255,.08); border-radius: 8px; color: #c6c4d0; background: rgba(255,255,255,.025);
-      cursor: pointer; transition: border-color .16s, background .16s, color .16s;
-    }
-    .date-option { flex: 1; min-width: 42px; min-height: 53px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 5px 3px; }
-    .date-weekday, .date-month { color: #858494; font-size: 8px; text-transform: uppercase; }
-    .date-number { color: #efedf6; font: 700 14px Manrope, sans-serif; }
-    .time-option { flex: 1; min-width: 65px; padding: 9px 5px; font-size: 10px; font-weight: 600; white-space: nowrap; }
-    .date-option:hover, .time-option:hover { border-color: rgba(196,181,253,.44); }
-    .date-option[aria-pressed="true"], .time-option[aria-pressed="true"] { border-color: var(--purple); color: #f2edff; background: rgba(167,139,250,.15); box-shadow: inset 0 0 0 1px rgba(167,139,250,.12); }
+    .map-card { top: 91px; right: 26px; width: 224px; padding: 12px; }
+    .map-heading { display: flex; align-items: center; justify-content: space-between; margin: 1px 2px 9px; }
+    .map-heading span:first-child { color: #cbd6cf; font-size: 9px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .map-heading span:last-child { color: #84918a; font-size: 8px; }
+    #minimap { width: 100%; height: auto; display: block; border-radius: 7px; background: #172020; }
+    .map-foot { display: flex; align-items: center; gap: 6px; margin: 9px 2px 0; color: #909d96; font-size: 8px; }
+    .map-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 7px #b7f36b; }
 
-    .content { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(310px, .82fr); gap: 19px; align-items: stretch; }
-    .map-panel, .side-panel { min-width: 0; border: 1px solid var(--line); border-radius: 17px; background: rgba(17,18,29,.86); }
-    .map-panel { overflow: hidden; }
-    .map-heading { display: flex; align-items: center; justify-content: space-between; padding: 20px 23px 15px; }
-    .map-title { font: 700 14px Manrope, sans-serif; }
-    .map-hint { display: flex; align-items: center; gap: 7px; color: #9998a7; font-size: 10px; }
-    .map-hint svg { color: var(--purple-bright); }
-    .map-stage {
-      position: relative; margin: 0 13px; border-radius: 12px; overflow: hidden;
-      background:
-        radial-gradient(ellipse at 50% 25%, rgba(118,91,201,.09), transparent 53%),
-        linear-gradient(180deg, #12121f 0%, #10111a 100%);
+    .speed-card { bottom: 25px; left: 26px; display: flex; align-items: center; gap: 13px; padding: 12px 16px 12px 12px; }
+    .speed-ring {
+      width: 57px; height: 57px; display: grid; place-content: center; text-align: center;
+      border: 2px solid rgba(183,243,107,.6); border-right-color: rgba(183,243,107,.16); border-radius: 50%;
+      background: radial-gradient(circle, rgba(183,243,107,.1), transparent 70%);
     }
-    #seatMap { width: 100%; height: auto; display: block; }
-    .map-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 23px 18px; }
-    .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 17px; color: #aaa9b7; font-size: 10px; }
-    .legend-item { display: flex; align-items: center; gap: 7px; }
-    .legend-seat { width: 12px; height: 10px; border: 1px solid #6c6d7f; border-radius: 3px 3px 2px 2px; background: #303141; }
-    .legend-seat.selected { background: var(--purple); border-color: var(--purple-bright); }
-    .legend-seat.taken { background: #242531; border-color: #3a3b49; }
-    .legend-price { color: #858494; font-size: 10px; white-space: nowrap; }
+    .speed-number { font: 800 17px/1 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .speed-unit { margin-top: 3px; color: #9aa79f; font-size: 7px; letter-spacing: .1em; }
+    .speed-caption { color: #87958d; font-size: 8px; letter-spacing: .16em; text-transform: uppercase; }
+    .gear { margin-top: 5px; color: #e7eee8; font: 700 10px ui-monospace, monospace; }
 
-    .side-panel { padding: 20px; display: flex; flex-direction: column; }
-    .side-heading { display: flex; align-items: start; justify-content: space-between; margin-bottom: 14px; }
-    .side-title { font: 700 14px Manrope, sans-serif; }
-    .live-badge { display: flex; align-items: center; gap: 6px; color: #a5a4b2; font-size: 9px; }
-    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px rgba(100,217,161,.6); }
-    .preview {
-      position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,.07); border-radius: 12px;
-      background: #0c0d16;
+    .help-card { right: 26px; bottom: 25px; display: flex; align-items: center; gap: 13px; padding: 12px 15px; }
+    .key-group { display: flex; align-items: center; gap: 4px; }
+    kbd {
+      min-width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      padding: 0 5px;
+      border: 1px solid rgba(255,255,255,.17);
+      border-radius: 5px;
+      color: #d7e1d9;
+      background: rgba(255,255,255,.07);
+      font: 600 9px ui-monospace, monospace;
     }
-    #viewPreview { display: block; width: 100%; aspect-ratio: 1.57; object-fit: cover; object-position: 50% 60%; filter: brightness(.82) saturate(.82); transform-origin: 50% 60%; transition: transform .35s ease; }
-    .preview::after { position: absolute; inset: 0; content: ""; pointer-events: none; background: linear-gradient(180deg, rgba(9,10,18,.2), transparent 35%, transparent 76%, rgba(9,10,18,.28)); }
-    .view-tag {
-      position: absolute; top: 11px; left: 11px; display: flex; align-items: center; gap: 6px;
-      padding: 6px 9px; border: 1px solid rgba(255,255,255,.1); border-radius: 7px;
-      color: #eceaf5; background: rgba(9,10,18,.68); backdrop-filter: blur(7px); font-size: 9px; z-index: 1;
-    }
-    .view-tag svg { color: var(--purple-bright); }
-    .zoom-controls {
-      position: absolute; right: 10px; bottom: 10px; z-index: 2; display: flex; align-items: center; gap: 3px;
-      padding: 4px; border: 1px solid rgba(255,255,255,.13); border-radius: 9px;
-      background: rgba(9,10,18,.78); backdrop-filter: blur(8px);
-    }
-    .zoom-control {
-      width: 27px; height: 27px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px;
-      color: #eeebf7; background: transparent; cursor: pointer;
-    }
-    .zoom-control:hover:not(:disabled) { background: rgba(196,181,253,.16); }
-    .zoom-control:disabled { color: #626171; cursor: default; }
-    .zoom-value { min-width: 39px; color: #dedbe9; text-align: center; font-size: 9px; font-variant-numeric: tabular-nums; }
-    .preview-caption { margin: 9px 1px 17px; color: #92919f; font-size: 10px; }
-    .photo-credit { margin: -10px 1px 16px; color: #777684; font-size: 9px; }
-    .photo-credit a { color: #a8a2ba; text-decoration: underline; text-decoration-color: #555164; text-underline-offset: 2px; }
-    .selected-card { padding: 15px; border: 1px solid rgba(255,255,255,.075); border-radius: 11px; background: rgba(255,255,255,.025); }
-    .selected-top { display: flex; justify-content: space-between; align-items: center; }
-    .selected-label { color: #92919f; font-size: 10px; }
-    .selected-price { color: #f3efff; font: 700 17px Manrope, sans-serif; }
-    .selected-seat { margin-top: 6px; font: 700 20px Manrope, sans-serif; letter-spacing: -.03em; }
-    .selected-seat span { color: #9c9baa; font: 500 11px "DM Sans", sans-serif; letter-spacing: 0; margin-left: 5px; }
-    .features { display: flex; gap: 8px; margin-top: 12px; }
-    .feature {
-      display: flex; align-items: center; gap: 5px; padding: 6px 8px; border-radius: 6px;
-      color: #aaa8b8; background: rgba(255,255,255,.045); font-size: 9px;
-    }
-    .feature svg { color: #b9a6f9; }
-    .summary { display: flex; justify-content: space-between; padding: 14px 2px 12px; color: #a6a4b2; font-size: 11px; }
-    .summary strong { color: #efedf5; font-weight: 600; }
-    .continue {
-      width: 100%; min-height: 46px; border: 0; border-radius: 9px; cursor: pointer;
-      color: #171223; background: linear-gradient(100deg, #c4b5fd, #a78bfa);
-      font: 700 12px Manrope, sans-serif; box-shadow: 0 5px 22px rgba(167,139,250,.16);
-      transition: transform .18s ease, filter .18s ease;
-    }
-    .continue:hover { filter: brightness(1.09); transform: translateY(-1px); }
-    .continue:active { transform: translateY(0); }
-    .secure-note { display: flex; align-items: center; justify-content: center; gap: 5px; margin-top: 10px; color: #777684; font-size: 9px; }
+    .key-caption { margin-left: 4px; color: #87948d; font-size: 8px; text-transform: uppercase; letter-spacing: .1em; }
+    .help-divider { width: 1px; height: 24px; background: rgba(255,255,255,.12); }
 
     .toast {
-      position: fixed; left: 50%; bottom: 24px; z-index: 3; transform: translate(-50%, 12px);
-      opacity: 0; pointer-events: none; padding: 12px 17px; border: 1px solid rgba(196,181,253,.22);
-      border-radius: 9px; color: #eeebf7; background: #1b1927; box-shadow: 0 8px 30px #0008;
-      font-size: 12px; transition: opacity .2s ease, transform .2s ease;
+      position: fixed;
+      z-index: 5;
+      left: 50%;
+      top: 91px;
+      transform: translate(-50%, -8px);
+      opacity: 0;
+      padding: 10px 15px;
+      border: 1px solid rgba(183,243,107,.28);
+      border-radius: 9px;
+      color: #eaf5e9;
+      background: rgba(13,22,23,.9);
+      font-size: 11px;
+      transition: opacity .2s, transform .2s;
+      pointer-events: none;
     }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
 
-    .seat { cursor: pointer; outline: none; }
-    .seat .seat-back { fill: #303140; stroke: #555669; stroke-width: 1.2; transition: fill .15s, stroke .15s, filter .15s; }
-    .seat .seat-bottom { fill: #242533; stroke: #4a4b5c; stroke-width: 1; transition: fill .15s, stroke .15s; }
-    .seat:hover .seat-back, .seat:focus-visible .seat-back { fill: #645794; stroke: #c4b5fd; filter: drop-shadow(0 0 5px rgba(167,139,250,.45)); }
-    .seat.available .seat-back { fill: #353647; stroke: #656679; }
-    .seat.available .seat-bottom { fill: #292a3a; stroke: #555669; }
-    .seat.selected .seat-back { fill: #a78bfa; stroke: #e0d7ff; filter: drop-shadow(0 0 7px rgba(167,139,250,.55)); }
-    .seat.selected .seat-bottom { fill: #8668dc; stroke: #c4b5fd; }
-    .seat.taken { cursor: not-allowed; }
-    .seat.taken .seat-back { fill: #20212b; stroke: #333441; }
-    .seat.taken .seat-bottom { fill: #191a23; stroke: #2d2e3a; }
-    .seat-label { fill: #8d8c9a; font: 9px "DM Sans", sans-serif; text-anchor: middle; }
-    .row-label { fill: #777786; font: 9px "DM Sans", sans-serif; text-anchor: end; }
+    .start-screen {
+      position: fixed;
+      z-index: 4;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(ellipse at 50% 43%, rgba(12,21,21,.25), rgba(5,10,11,.68) 65%, rgba(5,10,11,.82));
+      transition: opacity .35s ease, visibility .35s ease;
+    }
+    .start-screen.hidden { visibility: hidden; opacity: 0; pointer-events: none; }
+    .start-card {
+      width: min(440px, 100%);
+      padding: 30px;
+      border: 1px solid rgba(232,246,233,.17);
+      border-radius: 18px;
+      background: rgba(12,20,21,.88);
+      box-shadow: 0 28px 90px rgba(0,0,0,.5);
+      text-align: center;
+      backdrop-filter: blur(18px);
+    }
+    .start-kicker { color: var(--mint); font-size: 9px; font-weight: 750; letter-spacing: .24em; text-transform: uppercase; }
+    .start-title { margin: 10px 0 8px; font-size: clamp(29px, 7vw, 43px); font-weight: 850; letter-spacing: -.07em; }
+    .start-description { max-width: 335px; margin: 0 auto; color: #aab6ad; font-size: 12px; line-height: 1.7; }
+    .start-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px; margin: 18px 0 21px; }
+    .start-controls kbd { min-width: 26px; height: 25px; }
+    .start-button {
+      width: 100%;
+      min-height: 46px;
+      border: 0;
+      border-radius: 9px;
+      color: #17200f;
+      background: var(--mint);
+      font-size: 11px;
+      font-weight: 850;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform .18s, filter .18s;
+    }
+    .start-button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .start-button:active { transform: translateY(0); }
+    .start-foot { margin-top: 12px; color: #77857d; font-size: 9px; }
 
-    @media (max-width: 900px) {
-      .shell { padding: 0 22px 28px; }
-      .content { grid-template-columns: minmax(0, 1.3fr) minmax(280px, .8fr); gap: 13px; }
-      .side-panel { padding: 16px; }
-      .map-heading { padding-left: 17px; padding-right: 17px; }
-      .map-footer { padding-left: 17px; padding-right: 17px; }
-      .legend { gap: 11px; }
+    .touch-controls { display: none; }
+    @media (max-width: 760px) {
+      .topbar { height: 60px; padding: 0 15px; }
+      .brand-mark { width: 32px; height: 32px; }
+      .top-right { gap: 10px; }
+      .district { font-size: 8px; }
+      .clock { font-size: 9px; }
+      .mission-card { top: 73px; left: 12px; width: min(235px, calc(100vw - 24px)); padding: 12px; }
+      .mission-title { font-size: 14px; }
+      .mission-copy { font-size: 9px; }
+      .map-card { top: 73px; right: 12px; width: 142px; padding: 8px; }
+      .map-heading span:last-child, .map-foot { display: none; }
+      .speed-card { bottom: 14px; left: 12px; gap: 8px; padding: 8px 11px 8px 8px; }
+      .speed-ring { width: 47px; height: 47px; }
+      .speed-number { font-size: 14px; }
+      .help-card { display: none; }
+      .touch-controls {
+        position: fixed;
+        z-index: 3;
+        right: 13px;
+        bottom: 13px;
+        display: grid;
+        grid-template-columns: repeat(3, 43px);
+        grid-template-rows: repeat(2, 43px);
+        gap: 5px;
+      }
+      .touch-button {
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(255,255,255,.22);
+        border-radius: 12px;
+        color: #f0f5f0;
+        background: rgba(13,22,23,.76);
+        font-size: 17px;
+        font-weight: 700;
+        touch-action: none;
+        backdrop-filter: blur(8px);
+      }
+      .touch-button:active, .touch-button.pressed { color: #17200f; background: var(--mint); }
+      .touch-up { grid-column: 2; grid-row: 1; }
+      .touch-left { grid-column: 1; grid-row: 2; }
+      .touch-down { grid-column: 2; grid-row: 2; }
+      .touch-right { grid-column: 3; grid-row: 2; }
+      .toast { top: 72px; max-width: calc(100vw - 30px); width: max-content; text-align: center; }
+      .start-card { padding: 24px 19px; }
     }
-    @media (max-width: 700px) {
-      .shell { padding: 0 14px 25px; }
-      header { height: 67px; }
-      .header-meta { gap: 12px; }
-      .meta-item { font-size: 10px; }
-      .avatar { width: 30px; height: 30px; }
-      .intro { padding: 25px 1px 20px; align-items: start; flex-direction: column; gap: 13px; }
-      .stepper { align-self: stretch; }
-      .selection-panel { padding: 15px 13px; }
-      .screening-controls { grid-template-columns: 1fr; gap: 13px; }
-      .screening-heading { align-items: start; flex-direction: column; }
-      .venue-picker, .venue-select { width: 100%; }
-      .time-list { overflow-x: auto; padding-bottom: 3px; }
-      .time-option { flex: 0 0 auto; min-width: 73px; }
-      .content { grid-template-columns: 1fr; }
-      .map-stage { margin: 0 8px; }
-      .side-panel { padding: 18px; }
-      .preview { max-height: 300px; }
-      #viewPreview { max-height: 300px; }
-    }
-    @media (max-width: 420px) {
-      .shell { padding-left: 10px; padding-right: 10px; }
-      .header-meta .meta-item:first-child { display: none; }
-      .map-heading { padding: 16px 13px 12px; }
-      .map-hint { font-size: 9px; }
-      .map-footer { align-items: start; flex-direction: column; padding: 13px 14px 15px; }
-      .legend { gap: 12px; }
-      .legend-price { align-self: end; }
+    @media (max-width: 390px) {
+      .mission-card { top: 68px; width: 205px; }
+      .map-card { top: 68px; width: 126px; }
+      .touch-controls { grid-template-columns: repeat(3, 39px); grid-template-rows: repeat(2, 39px); }
+      .district { display: none; }
     }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
     }
   </style>
 </head>
 <body>
-  <div class="shell">
-    <header>
-      <div class="brand"><span class="brand-mark">N</span> NOIR</div>
-      <div class="header-meta">
-        <div class="meta-item" id="headerLocation">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9" r="2.3" stroke="currentColor" stroke-width="1.6"/></svg>
-          <span id="headerLocationText">Hyderabad, India · sample venues</span>
-        </div>
-        <div class="meta-item" id="headerScreening">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16" stroke="currentColor" stroke-width="1.6"/></svg>
-          <span id="headerDateTime">Today · 8:15 PM</span>
-        </div>
-        <div class="avatar" aria-label="Profile">RK</div>
+  <canvas id="city" aria-label="Top-down night city driving game"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">N</div>
+      <div>
+        <div class="brand-name">NIGHT SHIFT</div>
+        <div class="brand-sub">CITY COURIER</div>
       </div>
-    </header>
+    </div>
+    <div class="top-right">
+      <div class="district"><span>●</span> WEST DISTRICT / 09</div>
+      <div class="clock" id="gameClock">00:00</div>
+      <div class="status-lamp" aria-label="Game ready"></div>
+    </div>
+  </header>
 
-    <main>
-      <section class="intro" aria-labelledby="page-title">
-        <div>
-          <div class="eyebrow">A better night starts here</div>
-          <h1 id="page-title">Find your next movie</h1>
-          <div class="subtitle"><span id="activeMovieTitle">Loading now-playing titles…</span> <span aria-hidden="true">·</span> <span id="activeMovieMeta">India · TMDB</span></div>
-        </div>
-        <div class="stepper" aria-label="Booking progress">
-          <span class="step-current">1</span><span>Movie</span><span class="step-line"></span>
-          <span class="step-next">2 &nbsp; Showtime</span><span class="step-line"></span><span class="step-next">3 &nbsp; Seats</span>
-        </div>
-      </section>
+  <section class="mission-card" aria-label="Delivery mission">
+    <div class="card-label">Night run · Courier route</div>
+    <div class="mission-title" id="missionTitle">Five stops. One long night.</div>
+    <div class="mission-copy">Pick up the glowing parcels around the district. Take the long way if you like.</div>
+    <div class="mission-progress">
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-text" id="missionCount">0 / 5</div>
+    </div>
+    <div class="target-line">
+      <div class="target-name" id="targetName">First stop · Canal Exchange</div>
+      <div class="target-distance" id="targetDistance">0.0 km</div>
+    </div>
+  </section>
 
-      <section class="selection-panel" aria-labelledby="movies-heading">
-        <div class="selection-heading">
-          <div class="selection-title" id="movies-heading">Now showing</div>
-          <div class="selection-note">Current theatrical releases · India</div>
-        </div>
-        <div class="movie-list" id="movieList" role="group" aria-label="Choose a movie"></div>
-        <div class="movie-status" id="movieStatus" role="status" aria-live="polite">Connecting to the India now-playing catalog…</div>
-        <div class="movie-attribution">This product uses the <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">TMDB API</a> but is not endorsed or certified by TMDB.</div>
-      </section>
+  <aside class="map-card" aria-label="District minimap">
+    <div class="map-heading"><span>District map</span><span>N ↑</span></div>
+    <canvas id="minimap" width="400" height="286"></canvas>
+    <div class="map-foot"><span class="map-dot"></span> YOU <span>·</span> <span style="color:#ffd86d">◆</span> NEXT PICKUP</div>
+  </aside>
 
-      <section class="selection-panel screening-panel" aria-labelledby="screening-heading">
-        <div class="selection-heading screening-heading">
-          <div>
-            <div class="selection-title" id="screening-heading">Choose a screening</div>
-            <div class="selection-note" id="screeningNote">Pick a date and time that works for you</div>
-          </div>
-          <div class="venue-picker">
-            <label for="cinemaSelect">Choose a theater</label>
-            <select class="venue-select" id="cinemaSelect">
-              <option value="downtown" data-location="Hyderabad, India · sample venues" data-screen="Demo screen 04" data-format="IMAX Laser">Sample theater · Downtown · Screen 04 · IMAX Laser</option>
-              <option value="riverside" data-location="Hyderabad, India · sample venues" data-screen="Demo screen 02" data-format="Dolby Atmos">Sample theater · Riverside · Screen 02 · Dolby Atmos</option>
-              <option value="midtown" data-location="Hyderabad, India · sample venues" data-screen="Demo screen 01" data-format="Laser">Sample theater · Midtown · Screen 01 · Laser</option>
-            </select>
-          </div>
-        </div>
-        <div class="demo-note">Theaters, showtimes, seat availability, and prices are sample data. TMDB does not provide live cinema schedules or ticket inventory.</div>
-        <div class="screening-controls">
-          <div>
-            <div class="control-label">Pick a day</div>
-            <div class="date-list" id="dateList" role="group" aria-label="Choose a date"></div>
-          </div>
-          <div>
-            <div class="control-label">Available showtimes</div>
-            <div class="time-list" role="group" aria-label="Choose a showtime">
-              <button class="time-option" type="button" data-time="4:45 PM" aria-pressed="false">4:45 PM</button>
-              <button class="time-option" type="button" data-time="6:30 PM" aria-pressed="false">6:30 PM</button>
-              <button class="time-option" type="button" data-time="8:15 PM" aria-pressed="true">8:15 PM</button>
-              <button class="time-option" type="button" data-time="10:00 PM" aria-pressed="false">10:00 PM</button>
-            </div>
-          </div>
-        </div>
-      </section>
+  <section class="speed-card" aria-label="Vehicle speed">
+    <div class="speed-ring">
+      <div class="speed-number" id="speedValue">0</div>
+      <div class="speed-unit">KM/H</div>
+    </div>
+    <div>
+      <div class="speed-caption">Cruising</div>
+      <div class="gear" id="gearValue">READY</div>
+    </div>
+  </section>
 
-      <section class="content" aria-label="Seat selection">
-        <section class="map-panel" aria-labelledby="map-title">
-          <div class="map-heading">
-            <div class="map-title" id="map-title">Screen 04 · IMAX Laser</div>
-            <div class="map-hint">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 18V6m0 0L7 11m5-5 5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              Screen this way
-            </div>
-          </div>
-          <div class="map-stage">
-            <svg id="seatMap" viewBox="0 0 780 500" role="group" aria-label="Interactive seat map"></svg>
-          </div>
-          <div class="map-footer">
-            <div class="legend" aria-label="Seat legend">
-              <span class="legend-item"><span class="legend-seat"></span>Available</span>
-              <span class="legend-item"><span class="legend-seat selected"></span>Your seat</span>
-              <span class="legend-item"><span class="legend-seat taken"></span>Unavailable</span>
-            </div>
-            <div class="legend-price">Prices from <strong>$12</strong></div>
-          </div>
-        </section>
+  <section class="help-card" aria-label="Keyboard controls">
+    <div class="key-group"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span class="key-caption">Drive</span></div>
+    <div class="help-divider"></div>
+    <div class="key-group"><kbd>SPACE</kbd><span class="key-caption">Brake</span></div>
+  </section>
 
-        <aside class="side-panel" aria-labelledby="preview-title">
-          <div class="side-heading">
-            <div class="side-title" id="preview-title">Your view</div>
-            <div class="live-badge"><span class="live-dot"></span>Seat preview</div>
-          </div>
-          <div class="preview">
-            <img id="viewPreview" src="assets/cinema-eye-view.jpg" alt="Cinema screen and seat rows from an eye-level viewpoint">
-            <div class="view-tag">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.7"/></svg>
-              <span id="viewTag">Eye level · E6</span>
-            </div>
-            <div class="zoom-controls" role="group" aria-label="View zoom controls">
-              <button class="zoom-control" id="zoomOut" type="button" aria-label="Zoom out" title="Zoom out" disabled>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              </button>
-              <output class="zoom-value" id="zoomValue" aria-live="polite">100%</output>
-              <button class="zoom-control" id="zoomIn" type="button" aria-label="Zoom in" title="Zoom in">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-7-7h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-              </button>
-              <button class="zoom-control" id="zoomReset" type="button" aria-label="Reset zoom" title="Reset zoom">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 5v5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </button>
-            </div>
-          </div>
-          <div class="preview-caption" id="previewCaption">Approximate eye-level view from row E, seat 6.</div>
-          <div class="photo-credit">Auditorium photo by <a href="https://unsplash.com/@adhitya_2505" target="_blank" rel="noreferrer">Adhitya Sibikumar</a> on Unsplash</div>
-          <div class="selected-card" aria-live="polite">
-            <div class="selected-top">
-              <div class="selected-label">Selected seat</div>
-              <div class="selected-price" id="seatPrice">$16</div>
-            </div>
-            <div class="selected-seat" id="seatName">E6 <span>· Premium</span></div>
-            <div class="features">
-              <span class="feature">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V9a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v10M4 14h16M7 6V4m10 2V4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-                Extra legroom
-              </span>
-              <span class="feature">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 18V9l7-5 7 5v9M9 18v-5h6v5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-                Sweet spot
-              </span>
-            </div>
-          </div>
-          <div class="summary"><span>1 ticket <span id="ticketType">· Premium</span></span><strong id="summaryPrice">$16.00</strong></div>
-          <button class="continue" id="continueButton" type="button">Continue · $16.00</button>
-          <div class="secure-note">
-            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 1 1 8 0v3" stroke="currentColor" stroke-width="1.7"/></svg>
-            Demo experience · no purchase made
-          </div>
-        </aside>
-      </section>
-    </main>
+  <div class="touch-controls" aria-label="Touch driving controls">
+    <button class="touch-button touch-up" data-key="ArrowUp" aria-label="Accelerate">▲</button>
+    <button class="touch-button touch-left" data-key="ArrowLeft" aria-label="Steer left">◀</button>
+    <button class="touch-button touch-down" data-key="ArrowDown" aria-label="Reverse">▼</button>
+    <button class="touch-button touch-right" data-key="ArrowRight" aria-label="Steer right">▶</button>
   </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="start-screen" id="startScreen">
+    <div class="start-card">
+      <div class="start-kicker">West District · After dark</div>
+      <h1 class="start-title" id="startTitle">Night Shift</h1>
+      <p class="start-description" id="startDescription">A quiet city, a full tank, and five parcels to pick up. Cruise the streets at your own pace.</p>
+      <div class="start-controls" aria-label="Controls">
+        <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>or</kbd><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd>
+      </div>
+      <button class="start-button" id="startButton" type="button">Start the night drive</button>
+      <div class="start-foot">WASD / arrows to drive · Space to brake · No rush, find your own route</div>
+    </div>
+  </div>
 
   <script>
     (() => {
-      const svgNS = "http://www.w3.org/2000/svg";
-      const map = document.getElementById("seatMap");
-      const preview = document.getElementById("viewPreview");
-      const rows = "ABCDEFGHI";
-      const columns = 12;
-      const taken = new Set(["A2", "A3", "A10", "B5", "B9", "C1", "C2", "C11", "D4", "D8", "E2", "E10", "F1", "F7", "G4", "G5", "H9", "I3"]);
-      const genres = {
-        12: "Adventure", 14: "Fantasy", 16: "Animation", 18: "Drama", 27: "Horror",
-        28: "Action", 35: "Comedy", 36: "History", 53: "Thriller", 80: "Crime",
-        99: "Documentary", 878: "Sci-fi", 9648: "Mystery", 10402: "Music",
-        10749: "Romance", 10751: "Family", 10752: "War", 10770: "TV"
-      };
-      let selectedSeat = "E6";
-      let viewZoom = 1;
-      let selectedDate = new Date();
-      selectedDate.setHours(0, 0, 0, 0);
-      let selectedTime = "8:15 PM";
+      const canvas = document.getElementById("city");
+      const ctx = canvas.getContext("2d");
+      const mini = document.getElementById("minimap");
+      const miniCtx = mini.getContext("2d");
+      const W = 2380;
+      const H = 1950;
+      const ROAD = 116;
+      const STEP = 430;
+      const ROAD_X = Array.from({ length: 6 }, (_, i) => 115 + i * STEP);
+      const ROAD_Y = Array.from({ length: 5 }, (_, i) => 115 + i * STEP);
+      const keys = new Set();
+      const buildings = [];
+      const parks = [];
+      const trees = [];
+      const traffic = [];
+      const pickupPoints = [
+        { x: 545, y: 115, name: "Canal Exchange" },
+        { x: 2265, y: 545, name: "Lantern Market" },
+        { x: 1835, y: 1405, name: "Old Foundry" },
+        { x: 545, y: 1835, name: "Garden Terminal" },
+        { x: 1405, y: 975, name: "Westline Arcade" }
+      ];
+      const player = { x: 115, y: 115, angle: 0, speed: 0, radius: 13 };
+      const camera = { x: 0, y: 0 };
+      let dpr = 1;
+      let screenW = innerWidth;
+      let screenH = innerHeight;
+      let currentPickup = 0;
+      let started = false;
+      let finished = false;
+      let elapsed = 0;
+      let previousTime = 0;
       let toastTimer;
 
-      function element(tag, attributes, parent) {
-        const node = document.createElementNS(svgNS, tag);
-        Object.entries(attributes || {}).forEach(([key, value]) => node.setAttribute(key, value));
-        if (parent) parent.appendChild(node);
-        return node;
+      function seeded(index) {
+        const n = Math.sin(index * 127.1 + 311.7) * 43758.5453;
+        return n - Math.floor(n);
       }
 
-      function drawMap() {
-        const defs = element("defs", {}, map);
-        const glow = element("linearGradient", { id: "screenGlow", x1: "0", x2: "0", y1: "0", y2: "1" }, defs);
-        element("stop", { offset: "0", "stop-color": "#d8ccff", "stop-opacity": ".2" }, glow);
-        element("stop", { offset: "1", "stop-color": "#a78bfa", "stop-opacity": "0" }, glow);
-
-        element("path", { d: "M175 49 Q390 20 605 49 L637 87 Q390 58 143 87 Z", fill: "#211d30", stroke: "#51476e", "stroke-width": "1" }, map);
-        element("path", { d: "M188 49 Q390 25 592 49 L613 75 Q390 51 167 75 Z", fill: "#b9a5ff", opacity: ".09" }, map);
-        element("path", { d: "M212 69 L568 69 L579 76 L201 76 Z", fill: "#ded5ff", opacity: ".92", filter: "drop-shadow(0 4px 12px rgba(167,139,250,.3))" }, map);
-        const screenText = element("text", { x: "390", y: "100", fill: "#858296", "font-size": "9", "font-family": "DM Sans, sans-serif", "text-anchor": "middle", "letter-spacing": "2" }, map);
-        screenText.textContent = "CINEMA SCREEN";
-
-        element("path", { d: "M170 100 L90 442 Q390 489 690 442 L610 100", fill: "none", stroke: "#282837", "stroke-width": "1" }, map);
-        element("path", { d: "M170 100 L90 442 M610 100 L690 442", fill: "none", stroke: "#343343", "stroke-width": "1" }, map);
-        element("path", { d: "M156 133 L115 404 M624 133 L665 404", fill: "none", stroke: "#222330", "stroke-width": "14", opacity: ".8" }, map);
-        element("path", { d: "M174 101 L112 384 M606 101 L668 384", fill: "none", stroke: "#a78bfa", "stroke-width": "1", opacity: ".12" }, map);
-        element("ellipse", { cx: "390", cy: "404", rx: "294", ry: "34", fill: "#8e77ce", opacity: ".035" }, map);
-
-        for (let rowIndex = 0; rowIndex < rows.length; rowIndex++) {
-          const progress = rowIndex / (rows.length - 1);
-          const y = 154 + rowIndex * 35;
-          const halfWidth = 160 + progress * 114;
-          const step = (halfWidth * 2) / (columns - 1);
-          const label = element("text", { x: String(390 - halfWidth - 13), y: String(y + 4), class: "row-label" }, map);
-          label.textContent = rows[rowIndex];
-          for (let col = 1; col <= columns; col++) {
-            const id = rows[rowIndex] + col;
-            const x = 390 - halfWidth + step * (col - 1);
-            const group = element("g", {
-              class: "seat " + (taken.has(id) ? "taken" : "available") + (id === selectedSeat ? " selected" : ""),
-              transform: "translate(" + x.toFixed(1) + " " + y + ")",
-              tabindex: taken.has(id) ? "-1" : "0",
-              role: "button",
-              "aria-label": "Row " + rows[rowIndex] + ", seat " + col + (taken.has(id) ? ", unavailable" : ""),
-              "aria-pressed": id === selectedSeat ? "true" : "false",
-              "data-seat": id
-            }, map);
-            element("path", { class: "seat-back", d: "M-8 -7 Q-8 -10 -5 -10 H5 Q8 -10 8 -7 V3 Q8 6 5 6 H-5 Q-8 6 -8 3 Z" }, group);
-            element("path", { class: "seat-bottom", d: "M-7 6 H7 L6 10 H-6 Z" }, group);
-            if (!taken.has(id)) {
-              group.addEventListener("click", () => selectSeat(id));
-              group.addEventListener("keydown", event => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  selectSeat(id);
-                }
+      function makeCity() {
+        let seed = 1;
+        for (let row = 0; row < ROAD_Y.length - 1; row++) {
+          for (let col = 0; col < ROAD_X.length - 1; col++) {
+            const x = ROAD_X[col] + ROAD / 2 + 17;
+            const y = ROAD_Y[row] + ROAD / 2 + 17;
+            const width = ROAD_X[col + 1] - ROAD_X[col] - ROAD - 34;
+            const height = ROAD_Y[row + 1] - ROAD_Y[row] - ROAD - 34;
+            if (col === 2 && row === 1) {
+              parks.push({ x, y, w: width, h: height, label: "Juniper Park" });
+              for (let i = 0; i < 15; i++) {
+                trees.push({ x: x + 20 + seeded(seed++) * (width - 40), y: y + 20 + seeded(seed++) * (height - 40), r: 8 + seeded(seed++) * 5 });
+              }
+              continue;
+            }
+            const palettes = ["#34464a", "#3b4144", "#40474a", "#344148", "#494542", "#374648"];
+            const split = seeded(seed++);
+            const gap = 12;
+            const mainW = width * (.55 + seeded(seed++) * .23);
+            const mainH = height * (.55 + seeded(seed++) * .25);
+            const offsetX = 12 + seeded(seed++) * Math.max(0, width - mainW - 24);
+            const offsetY = 12 + seeded(seed++) * Math.max(0, height - mainH - 24);
+            buildings.push({
+              x: x + offsetX, y: y + offsetY, w: mainW, h: mainH,
+              color: palettes[Math.floor(seeded(seed++) * palettes.length)],
+              floors: 2 + Math.floor(seeded(seed++) * 4),
+              label: col === 0 && row === 0 ? "MOTOR WORKS" : ""
+            });
+            if (split > .48) {
+              const sideX = x + (offsetX < width / 2 ? offsetX + mainW + gap : 8);
+              const sideW = Math.min(42 + seeded(seed++) * 38, x + width - sideX - 8);
+              if (sideW > 30) {
+                buildings.push({
+                  x: sideX, y: y + 22 + seeded(seed++) * 35, w: sideW,
+                  h: height * (.35 + seeded(seed++) * .28),
+                  color: palettes[Math.floor(seeded(seed++) * palettes.length)],
+                  floors: 1 + Math.floor(seeded(seed++) * 2),
+                  label: ""
+                });
+              }
+            }
+            for (let i = 0; i < 4; i++) {
+              const side = i % 2;
+              trees.push({
+                x: x + 12 + seeded(seed++) * (width - 24),
+                y: side ? y + height - 11 : y + 11,
+                r: 6 + seeded(seed++) * 3
               });
             }
           }
         }
-        const rowText = element("text", { x: "390", y: "486", fill: "#666675", "font-size": "9", "font-family": "DM Sans, sans-serif", "text-anchor": "middle", "letter-spacing": "1.5" }, map);
-        rowText.textContent = "BACK OF AUDITORIUM";
-      }
-
-      function updateScreeningDetails() {
-        const isToday = selectedDate.toDateString() === new Date().toDateString();
-        const dayLabel = isToday
-          ? "Today"
-          : selectedDate.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-        const dateTime = dayLabel + " · " + selectedTime;
-        document.getElementById("headerDateTime").textContent = dateTime;
-        document.getElementById("screeningNote").textContent =
-          document.getElementById("activeMovieTitle").textContent + " · " + dateTime;
-      }
-
-      function renderDates() {
-        const list = document.getElementById("dateList");
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        for (let offset = 0; offset < 4; offset++) {
-          const date = new Date(today);
-          date.setDate(today.getDate() + offset);
-          const button = document.createElement("button");
-          button.className = "date-option";
-          button.type = "button";
-          button.setAttribute("aria-pressed", String(offset === 0));
-          button.setAttribute("aria-label", date.toLocaleDateString("en-US", {
-            weekday: "long", month: "long", day: "numeric"
-          }));
-          const weekday = document.createElement("span");
-          weekday.className = "date-weekday";
-          weekday.textContent = offset === 0
-            ? "Today"
-            : offset === 1
-              ? "Tmrw"
-              : date.toLocaleDateString("en-US", { weekday: "short" });
-          const number = document.createElement("span");
-          number.className = "date-number";
-          number.textContent = String(date.getDate());
-          const month = document.createElement("span");
-          month.className = "date-month";
-          month.textContent = date.toLocaleDateString("en-US", { month: "short" });
-          button.append(weekday, number, month);
-          button.addEventListener("click", () => {
-            selectedDate = date;
-            list.querySelectorAll(".date-option").forEach(option => {
-              option.setAttribute("aria-pressed", String(option === button));
-            });
-            updateScreeningDetails();
+        for (let i = 0; i < 13; i++) {
+          traffic.push({
+            x: 100 + seeded(i + 8) * (W - 200),
+            y: ROAD_Y[Math.floor(seeded(i + 3) * ROAD_Y.length)] + (i % 2 ? 25 : -25),
+            angle: i % 2 ? Math.PI : 0,
+            speed: 30 + seeded(i + 16) * 26,
+            color: ["#6e8680", "#ac6758", "#cfb56b", "#66838f", "#7d776d"][i % 5]
           });
-          list.appendChild(button);
         }
       }
 
-      function movieMeta(movie) {
-        const genreList = Array.isArray(movie.genre_ids)
-          ? movie.genre_ids.map(id => genres[id]).filter(Boolean).slice(0, 2)
-          : [];
-        const releaseYear = movie.release_date ? movie.release_date.slice(0, 4) : "";
-        return [genreList.join(" · ") || "Now playing", releaseYear].filter(Boolean).join(" · ");
+      function resize() {
+        dpr = Math.min(devicePixelRatio || 1, 2);
+        screenW = innerWidth;
+        screenH = innerHeight;
+        canvas.width = Math.round(screenW * dpr);
+        canvas.height = Math.round(screenH * dpr);
+        canvas.style.width = screenW + "px";
+        canvas.style.height = screenH + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
 
-      function renderMovies(movies) {
-        const list = document.getElementById("movieList");
-        const status = document.getElementById("movieStatus");
-        const validMovies = movies.filter(movie => movie && Number.isInteger(movie.id) && movie.title);
-        if (!validMovies.length) throw new Error("TMDB returned no now-playing titles for India.");
-
-        list.replaceChildren();
-        validMovies.forEach(movie => {
-          const button = document.createElement("button");
-          button.className = "movie-option";
-          button.type = "button";
-          button.dataset.title = movie.title;
-          button.dataset.meta = movieMeta(movie);
-          button.setAttribute("aria-pressed", "false");
-
-          const poster = document.createElement("span");
-          poster.className = "movie-poster";
-          poster.setAttribute("aria-hidden", "true");
-          if (movie.poster_path) {
-            const image = document.createElement("img");
-            image.src = "https://image.tmdb.org/t/p/w342" + movie.poster_path;
-            image.alt = "";
-            image.loading = "lazy";
-            poster.appendChild(image);
+      function drawBlocks() {
+        ctx.fillStyle = "#182320";
+        ctx.fillRect(0, 0, W, H);
+        for (let row = 0; row < ROAD_Y.length - 1; row++) {
+          for (let col = 0; col < ROAD_X.length - 1; col++) {
+            const x = ROAD_X[col] + ROAD / 2;
+            const y = ROAD_Y[row] + ROAD / 2;
+            const w = ROAD_X[col + 1] - ROAD_X[col] - ROAD;
+            const h = ROAD_Y[row + 1] - ROAD_Y[row] - ROAD;
+            ctx.fillStyle = "#333a36";
+            ctx.fillRect(x, y, w, h);
+            ctx.strokeStyle = "rgba(224,211,168,.14)";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
+            ctx.fillStyle = "#242d29";
+            ctx.fillRect(x + 9, y + 9, w - 18, h - 18);
           }
-
-          const copy = document.createElement("span");
-          copy.className = "movie-copy";
-          const title = document.createElement("span");
-          title.className = "movie-name";
-          title.textContent = movie.title;
-          const meta = document.createElement("span");
-          meta.className = "movie-meta";
-          meta.textContent = button.dataset.meta;
-          const rating = document.createElement("span");
-          rating.className = "movie-rating";
-          rating.textContent = Number.isFinite(movie.vote_average)
-            ? "★ " + movie.vote_average.toFixed(1) + " · TMDB"
-            : "Now playing";
-          copy.append(title, meta, rating);
-          button.append(poster, copy);
-          button.addEventListener("click", () => selectMovie(button));
-          list.appendChild(button);
-        });
-
-        selectMovie(list.querySelector(".movie-option"));
-        status.classList.remove("error");
-        status.textContent = "Showing " + validMovies.length + " movies now playing in India.";
+        }
+        parks.forEach(park => drawPark(park));
+        drawRoads();
+        buildings.forEach(building => drawBuilding(building));
+        trees.forEach(tree => drawTree(tree.x, tree.y, tree.r));
+        drawStreetLamps();
+        drawDistrictLabels();
       }
 
-      async function loadMovies() {
-        const status = document.getElementById("movieStatus");
-        try {
-          const response = await fetch("/api/movies", {
-            headers: { Accept: "application/json" }
-          });
-          const data = await response.json();
-          if (!response.ok) throw new Error(data.error || "TMDB request failed with status " + response.status + ".");
-          if (!Array.isArray(data.results)) throw new Error("TMDB returned an invalid movie list.");
-          renderMovies(data.results);
-        } catch (error) {
-          console.error("Could not load TMDB movies:", error);
-          document.getElementById("movieList").replaceChildren();
-          document.getElementById("activeMovieTitle").textContent = "Live movie data unavailable";
-          document.getElementById("activeMovieMeta").textContent = "TMDB · India";
-          status.classList.add("error");
-          status.textContent = "Could not load live movies: " + error.message +
-            " Start server.js with TMDB_READ_ACCESS_TOKEN configured.";
-          updateScreeningDetails();
+      function drawRoads() {
+        ctx.fillStyle = "#252b2d";
+        ROAD_X.forEach(x => ctx.fillRect(x - ROAD / 2, 0, ROAD, H));
+        ROAD_Y.forEach(y => ctx.fillRect(0, y - ROAD / 2, W, ROAD));
+        ctx.strokeStyle = "#4a4b43";
+        ctx.lineWidth = 3;
+        ROAD_X.forEach(x => {
+          ctx.beginPath(); ctx.moveTo(x - ROAD / 2 + 2, 0); ctx.lineTo(x - ROAD / 2 + 2, H); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x + ROAD / 2 - 2, 0); ctx.lineTo(x + ROAD / 2 - 2, H); ctx.stroke();
+        });
+        ROAD_Y.forEach(y => {
+          ctx.beginPath(); ctx.moveTo(0, y - ROAD / 2 + 2); ctx.lineTo(W, y - ROAD / 2 + 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, y + ROAD / 2 - 2); ctx.lineTo(W, y + ROAD / 2 - 2); ctx.stroke();
+        });
+        ctx.save();
+        ctx.setLineDash([22, 23]);
+        ctx.strokeStyle = "rgba(225,213,167,.62)";
+        ctx.lineWidth = 2;
+        ROAD_X.forEach(x => { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); });
+        ROAD_Y.forEach(y => { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); });
+        ctx.restore();
+        ROAD_X.forEach(x => ROAD_Y.forEach(y => drawCrosswalk(x, y)));
+      }
+
+      function drawCrosswalk(x, y) {
+        ctx.fillStyle = "rgba(220,225,209,.46)";
+        for (let i = -3; i <= 3; i++) {
+          ctx.fillRect(x + i * 10 - 2, y - ROAD / 2 + 8, 4, 17);
+          ctx.fillRect(x + i * 10 - 2, y + ROAD / 2 - 25, 4, 17);
+          ctx.fillRect(x - ROAD / 2 + 8, y + i * 10 - 2, 17, 4);
+          ctx.fillRect(x + ROAD / 2 - 25, y + i * 10 - 2, 17, 4);
         }
       }
 
-      function selectMovie(button) {
-        if (!button) return;
-        document.querySelectorAll(".movie-option").forEach(option => {
-          option.setAttribute("aria-pressed", String(option === button));
+      function drawBuilding(b) {
+        ctx.fillStyle = "rgba(0,0,0,.27)";
+        ctx.fillRect(b.x + 8, b.y + 10, b.w, b.h);
+        ctx.fillStyle = "#171e1d";
+        ctx.fillRect(b.x - 4, b.y - 4, b.w + 8, b.h + 8);
+        ctx.fillStyle = b.color;
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.fillStyle = "rgba(208,219,201,.09)";
+        ctx.fillRect(b.x + 7, b.y + 7, b.w - 14, 5);
+        ctx.fillStyle = "rgba(8,15,16,.22)";
+        ctx.fillRect(b.x + b.w * .15, b.y + b.h * .13, b.w * .7, b.h * .65);
+        const cols = Math.max(2, Math.floor(b.w / 29));
+        const rows = Math.max(2, Math.floor(b.h / 28));
+        for (let cy = 0; cy < rows; cy++) {
+          for (let cx = 0; cx < cols; cx++) {
+            const lit = seeded(Math.floor(b.x + cx * 13 + cy * 31));
+            ctx.fillStyle = lit > .56 ? "rgba(243,195,112,.58)" : "rgba(118,166,153,.19)";
+            ctx.fillRect(b.x + 11 + cx * ((b.w - 22) / cols), b.y + 19 + cy * ((b.h - 34) / rows), 7, 5);
+          }
+        }
+        ctx.fillStyle = "rgba(16,24,24,.66)";
+        ctx.fillRect(b.x + b.w * .35, b.y + b.h * .34, b.w * .3, b.h * .29);
+        if (b.w > 140 && b.h > 110) {
+          ctx.fillStyle = "#242d2d";
+          ctx.fillRect(b.x + b.w * .16, b.y + b.h * .18, b.w * .15, 20);
+          ctx.fillRect(b.x + b.w * .67, b.y + b.h * .66, b.w * .18, 19);
+        }
+        if (b.label) {
+          ctx.fillStyle = "#c8ed88";
+          ctx.font = "700 9px ui-monospace, monospace";
+          ctx.fillText(b.label, b.x + 12, b.y + b.h - 12);
+        }
+      }
+
+      function drawPark(park) {
+        ctx.fillStyle = "#283a31";
+        ctx.fillRect(park.x, park.y, park.w, park.h);
+        ctx.fillStyle = "#657258";
+        ctx.fillRect(park.x + 15, park.y + park.h * .47, park.w - 30, 12);
+        ctx.fillRect(park.x + park.w * .48, park.y + 15, 12, park.h - 30);
+        ctx.strokeStyle = "rgba(215,228,190,.25)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(park.x + 8, park.y + 8, park.w - 16, park.h - 16);
+        ctx.fillStyle = "#b8dc7d";
+        ctx.font = "700 9px ui-monospace, monospace";
+        ctx.fillText(park.label, park.x + 17, park.y + 25);
+      }
+
+      function drawTree(x, y, r) {
+        ctx.fillStyle = "rgba(0,0,0,.25)";
+        ctx.beginPath(); ctx.ellipse(x + 3, y + 5, r + 2, r * .8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#273b31";
+        ctx.beginPath(); ctx.arc(x, y, r + 2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#456247";
+        ctx.beginPath(); ctx.arc(x - 2, y - 2, r * .68, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(196,225,144,.4)";
+        ctx.beginPath(); ctx.arc(x - r * .25, y - r * .28, 2, 0, Math.PI * 2); ctx.fill();
+      }
+
+      function drawStreetLamps() {
+        ROAD_X.forEach(x => ROAD_Y.forEach(y => {
+          const gradient = ctx.createRadialGradient(x, y, 4, x, y, 75);
+          gradient.addColorStop(0, "rgba(245,198,116,.085)");
+          gradient.addColorStop(1, "rgba(245,198,116,0)");
+          ctx.fillStyle = gradient;
+          ctx.fillRect(x - 75, y - 75, 150, 150);
+          ctx.fillStyle = "#d1b875";
+          ctx.beginPath(); ctx.arc(x - 48, y - 47, 2, 0, Math.PI * 2); ctx.fill();
+        }));
+      }
+
+      function drawDistrictLabels() {
+        ctx.save();
+        ctx.globalAlpha = .38;
+        ctx.fillStyle = "#b9c9b9";
+        ctx.font = "700 11px ui-monospace, monospace";
+        ctx.letterSpacing = "3px";
+        ctx.fillText("NORTH QUAY", 715, 310);
+        ctx.fillText("OLD FOUNDRY", 1640, 1125);
+        ctx.fillText("GARDEN TERMINAL", 760, 1735);
+        ctx.restore();
+      }
+
+      function drawCar(car, isPlayer) {
+        ctx.save();
+        ctx.translate(car.x, car.y);
+        ctx.rotate(car.angle);
+        if (isPlayer) {
+          const beam = ctx.createLinearGradient(10, 0, 275, 0);
+          beam.addColorStop(0, "rgba(217,244,181,.18)");
+          beam.addColorStop(1, "rgba(217,244,181,0)");
+          ctx.fillStyle = beam;
+          ctx.beginPath(); ctx.moveTo(12, -6); ctx.lineTo(275, -75); ctx.lineTo(275, 75); ctx.lineTo(12, 6); ctx.closePath(); ctx.fill();
+        }
+        const color = isPlayer ? "#c8ed88" : car.color;
+        ctx.fillStyle = "rgba(0,0,0,.35)";
+        roundedRect(ctx, -24, -12, 51, 26, 7); ctx.fill();
+        ctx.fillStyle = "#131a1b";
+        roundedRect(ctx, -23, -11, 48, 22, 6); ctx.fill();
+        ctx.fillStyle = color;
+        roundedRect(ctx, -21, -9, 43, 18, 5); ctx.fill();
+        ctx.fillStyle = isPlayer ? "#304536" : "rgba(18,34,38,.85)";
+        roundedRect(ctx, -7, -7, 16, 14, 3); ctx.fill();
+        ctx.fillStyle = "rgba(207,227,217,.72)";
+        ctx.fillRect(-6, -6, 2, 12);
+        ctx.fillStyle = "#f3d996";
+        ctx.fillRect(18, -7, 3, 4); ctx.fillRect(18, 3, 3, 4);
+        ctx.fillStyle = "#b84d48";
+        ctx.fillRect(-22, -7, 2, 4); ctx.fillRect(-22, 3, 2, 4);
+        ctx.restore();
+      }
+
+      function roundedRect(target, x, y, w, h, r) {
+        target.beginPath();
+        target.moveTo(x + r, y);
+        target.arcTo(x + w, y, x + w, y + h, r);
+        target.arcTo(x + w, y + h, x, y + h, r);
+        target.arcTo(x, y + h, x, y, r);
+        target.arcTo(x, y, x + w, y, r);
+        target.closePath();
+      }
+
+      function drawPickup(point, time, active) {
+        const pulse = 1 + Math.sin(time * .004) * .17;
+        ctx.save();
+        ctx.translate(point.x, point.y);
+        if (active) {
+          ctx.strokeStyle = "rgba(255,216,109,.42)";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 0, 29 * pulse, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = "rgba(255,216,109,.07)";
+          ctx.beginPath(); ctx.arc(0, 0, 39, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = "rgba(0,0,0,.35)";
+        ctx.fillRect(-8, -5, 17, 17);
+        ctx.fillStyle = active ? "#ffd86d" : "#59635c";
+        ctx.fillRect(-8, -8, 16, 16);
+        ctx.fillStyle = active ? "#fff0b0" : "#737c71";
+        ctx.fillRect(-5, -5, 10, 10);
+        ctx.restore();
+        if (active) {
+          ctx.fillStyle = "#ffe7a0";
+          ctx.font = "700 9px ui-monospace, monospace";
+          ctx.textAlign = "center";
+          ctx.fillText("PICKUP", point.x, point.y - 40);
+          ctx.textAlign = "left";
+        }
+      }
+
+      function drawMinimap() {
+        const w = mini.width;
+        const h = mini.height;
+        miniCtx.clearRect(0, 0, w, h);
+        miniCtx.fillStyle = "#19221f";
+        miniCtx.fillRect(0, 0, w, h);
+        const sx = w / W;
+        const sy = h / H;
+        miniCtx.fillStyle = "#39403b";
+        ROAD_X.forEach(x => miniCtx.fillRect((x - ROAD / 2) * sx, 0, ROAD * sx, h));
+        ROAD_Y.forEach(y => miniCtx.fillRect(0, (y - ROAD / 2) * sy, w, ROAD * sy));
+        parks.forEach(park => {
+          miniCtx.fillStyle = "#476348";
+          miniCtx.fillRect(park.x * sx, park.y * sy, park.w * sx, park.h * sy);
         });
-        document.getElementById("activeMovieTitle").textContent = button.dataset.title;
-        document.getElementById("activeMovieMeta").textContent = button.dataset.meta;
-        updateScreeningDetails();
-      }
-
-      function priceFor(id) {
-        const row = rows.indexOf(id.charAt(0));
-        if (row < 3) return { price: 12, tier: "Standard" };
-        if (row < 6) return { price: 16, tier: "Premium" };
-        return { price: 20, tier: "VIP" };
-      }
-
-      function drawView(id) {
-        const row = rows.indexOf(id.charAt(0));
-        const seatNumber = Number(id.slice(1));
-        const seatZoom = 1.16 - (row / (rows.length - 1)) * 0.08;
-        const zoom = seatZoom * viewZoom;
-        const panX = (6.5 - seatNumber) * 3;
-        const panY = (row - 4) * 0.7;
-        preview.style.transform = "translate(" + panX + "px, " + panY + "px) scale(" + zoom + ")";
-      }
-
-      function setViewZoom(zoom) {
-        viewZoom = Math.min(2.5, Math.max(1, zoom));
-        document.getElementById("zoomValue").textContent = Math.round(viewZoom * 100) + "%";
-        document.getElementById("zoomOut").disabled = viewZoom === 1;
-        document.getElementById("zoomIn").disabled = viewZoom === 2.5;
-        drawView(selectedSeat);
-      }
-
-      function selectSeat(id) {
-        if (taken.has(id)) return;
-        selectedSeat = id;
-        map.querySelectorAll(".seat").forEach(seat => {
-          const isSelected = seat.dataset.seat === id;
-          seat.classList.toggle("selected", isSelected);
-          seat.setAttribute("aria-pressed", String(isSelected));
+        buildings.forEach(b => {
+          miniCtx.fillStyle = "#626a62";
+          miniCtx.fillRect(b.x * sx, b.y * sy, b.w * sx, b.h * sy);
         });
-        const { price, tier } = priceFor(id);
-        document.getElementById("seatName").innerHTML = id + " <span>· " + tier + "</span>";
-        document.getElementById("seatPrice").textContent = "$" + price;
-        document.getElementById("ticketType").textContent = "· " + tier;
-        document.getElementById("summaryPrice").textContent = "$" + price.toFixed(2);
-        document.getElementById("continueButton").textContent = "Continue · $" + price.toFixed(2);
-        document.getElementById("viewTag").textContent = "Eye level · " + id;
-        document.getElementById("previewCaption").textContent = "Approximate eye-level view from row " + id.charAt(0) + ", seat " + id.slice(1) + ".";
-        drawView(id);
+        pickupPoints.slice(currentPickup).forEach((point, index) => {
+          miniCtx.fillStyle = index === 0 ? "#ffd86d" : "rgba(255,216,109,.45)";
+          miniCtx.beginPath();
+          miniCtx.arc(point.x * sx, point.y * sy, index === 0 ? 5 : 3, 0, Math.PI * 2);
+          miniCtx.fill();
+        });
+        miniCtx.save();
+        miniCtx.translate(player.x * sx, player.y * sy);
+        miniCtx.rotate(player.angle);
+        miniCtx.fillStyle = "#c8ed88";
+        miniCtx.beginPath(); miniCtx.moveTo(7, 0); miniCtx.lineTo(-5, -4); miniCtx.lineTo(-5, 4); miniCtx.closePath(); miniCtx.fill();
+        miniCtx.restore();
+      }
+
+      function update(dt) {
+        if (!started || finished) return;
+        elapsed += dt;
+        const accelerating = keys.has("KeyW") || keys.has("ArrowUp");
+        const reversing = keys.has("KeyS") || keys.has("ArrowDown");
+        const steering = (keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0) -
+          (keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0);
+        const braking = keys.has("Space");
+        if (accelerating) player.speed += 150 * dt;
+        if (reversing) player.speed -= 115 * dt;
+        player.speed = Math.max(-82, Math.min(220, player.speed));
+        player.speed *= Math.pow(braking ? .88 : .985, dt * 60);
+        if (Math.abs(player.speed) < .7) player.speed = 0;
+        if (steering && Math.abs(player.speed) > 3) {
+          player.angle += steering * (player.speed < 0 ? -1 : 1) * Math.min(1, Math.abs(player.speed) / 80) * 2.45 * dt;
+        }
+        const oldX = player.x;
+        const oldY = player.y;
+        player.x += Math.cos(player.angle) * player.speed * dt;
+        if (hitsBuilding(player.x, player.y)) {
+          player.x = oldX;
+          player.speed *= -.2;
+        }
+        player.y += Math.sin(player.angle) * player.speed * dt;
+        if (hitsBuilding(player.x, player.y)) {
+          player.y = oldY;
+          player.speed *= -.2;
+        }
+        player.x = Math.max(18, Math.min(W - 18, player.x));
+        player.y = Math.max(18, Math.min(H - 18, player.y));
+        traffic.forEach(car => {
+          car.x += Math.cos(car.angle) * car.speed * dt;
+          car.y += Math.sin(car.angle) * car.speed * dt;
+          if (car.x < -40) car.x = W + 40;
+          if (car.x > W + 40) car.x = -40;
+        });
+        const target = pickupPoints[currentPickup];
+        if (target && Math.hypot(player.x - target.x, player.y - target.y) < 38) {
+          currentPickup++;
+          if (currentPickup >= pickupPoints.length) completeRun();
+          else showToast("Parcel picked up · Next stop: " + pickupPoints[currentPickup].name);
+          updateMissionUI();
+        }
+        updateCamera();
+        updateHud();
+      }
+
+      function hitsBuilding(x, y) {
+        return buildings.some(b =>
+          x + player.radius > b.x && x - player.radius < b.x + b.w &&
+          y + player.radius > b.y && y - player.radius < b.y + b.h
+        );
+      }
+
+      function updateCamera() {
+        camera.x = Math.max(0, Math.min(W - screenW, player.x - screenW / 2));
+        camera.y = Math.max(0, Math.min(H - screenH, player.y - screenH / 2));
+      }
+
+      function updateHud() {
+        document.getElementById("speedValue").textContent = String(Math.round(Math.abs(player.speed) * .72));
+        document.getElementById("gearValue").textContent = player.speed < -2 ? "R  /  REVERSE" : player.speed > 2 ? "D  /  DRIVE" : "IDLE";
+        const minutes = Math.floor(elapsed / 60).toString().padStart(2, "0");
+        const seconds = Math.floor(elapsed % 60).toString().padStart(2, "0");
+        document.getElementById("gameClock").textContent = minutes + ":" + seconds;
+        const target = pickupPoints[currentPickup];
+        if (target) {
+          document.getElementById("targetDistance").textContent =
+            (Math.hypot(player.x - target.x, player.y - target.y) / 1000).toFixed(2) + " km";
+        } else {
+          document.getElementById("targetDistance").textContent = "COMPLETE";
+        }
+        drawMinimap();
+      }
+
+      function updateMissionUI() {
+        document.getElementById("missionCount").textContent = currentPickup + " / " + pickupPoints.length;
+        document.getElementById("progressFill").style.width = (currentPickup / pickupPoints.length * 100) + "%";
+        const target = pickupPoints[currentPickup];
+        document.getElementById("targetName").textContent = target
+          ? "Next stop · " + target.name
+          : "All parcels delivered";
+      }
+
+      function completeRun() {
+        finished = true;
+        document.getElementById("startTitle").textContent = "Run complete";
+        document.getElementById("startDescription").textContent =
+          "All five parcels are picked up. Your city is still wide open—take another drive whenever you're ready.";
+        document.getElementById("startButton").textContent = "Drive another run";
+        document.getElementById("startScreen").classList.remove("hidden");
+      }
+
+      function restartRun() {
+        currentPickup = 0;
+        elapsed = 0;
+        finished = false;
+        player.x = ROAD_X[0];
+        player.y = ROAD_Y[0];
+        player.angle = 0;
+        player.speed = 0;
+        updateMissionUI();
+        updateCamera();
+        updateHud();
+        document.getElementById("startTitle").textContent = "Night Shift";
+        document.getElementById("startDescription").textContent =
+          "A quiet city, a full tank, and five parcels to pick up. Cruise the streets at your own pace.";
+        document.getElementById("startButton").textContent = "Start the night drive";
       }
 
       function showToast(message) {
         const toast = document.getElementById("toast");
         toast.textContent = message;
         toast.classList.add("show");
-        window.clearTimeout(toastTimer);
-        toastTimer = window.setTimeout(() => toast.classList.remove("show"), 2800);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
       }
 
-      drawMap();
-      renderDates();
-      drawView(selectedSeat);
-      document.querySelectorAll(".movie-option").forEach(button => {
-        button.addEventListener("click", () => selectMovie(button));
+      function render(time) {
+        const dt = previousTime ? Math.min((time - previousTime) / 1000, .04) : 0;
+        previousTime = time;
+        update(dt);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = "#111a19";
+        ctx.fillRect(0, 0, screenW, screenH);
+        ctx.save();
+        ctx.translate(-camera.x, -camera.y);
+        drawBlocks();
+        traffic.forEach(car => drawCar(car, false));
+        pickupPoints.forEach((point, index) => drawPickup(point, time, index === currentPickup));
+        drawCar(player, true);
+        ctx.restore();
+        requestAnimationFrame(render);
+      }
+
+      document.getElementById("startButton").addEventListener("click", () => {
+        if (finished) restartRun();
+        started = true;
+        document.getElementById("startScreen").classList.add("hidden");
+        showToast("Night drive started · Follow the gold marker");
       });
-      document.querySelectorAll(".time-option").forEach(button => {
-        button.addEventListener("click", () => {
-          selectedTime = button.dataset.time;
-          document.querySelectorAll(".time-option").forEach(option => {
-            option.setAttribute("aria-pressed", String(option === button));
-          });
-          updateScreeningDetails();
-        });
+
+      document.addEventListener("keydown", event => {
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(event.code)) event.preventDefault();
+        if (event.code === "Enter" && !started) document.getElementById("startButton").click();
+        keys.add(event.code);
       });
-      document.getElementById("cinemaSelect").addEventListener("change", event => {
-        const option = event.target.options[event.target.selectedIndex];
-        document.getElementById("headerLocationText").textContent = option.dataset.location;
-        document.getElementById("map-title").textContent =
-          option.dataset.screen + " · " + option.dataset.format;
+      document.addEventListener("keyup", event => keys.delete(event.code));
+      window.addEventListener("blur", () => keys.clear());
+      document.querySelectorAll(".touch-button").forEach(button => {
+        const code = button.dataset.key;
+        const down = event => {
+          event.preventDefault();
+          keys.add(code);
+          button.classList.add("pressed");
+          button.setPointerCapture?.(event.pointerId);
+        };
+        const up = event => {
+          event.preventDefault();
+          keys.delete(code);
+          button.classList.remove("pressed");
+        };
+        button.addEventListener("pointerdown", down);
+        button.addEventListener("pointerup", up);
+        button.addEventListener("pointercancel", up);
+        button.addEventListener("lostpointercapture", up);
       });
-      updateScreeningDetails();
-      document.getElementById("zoomIn").addEventListener("click", () => setViewZoom(viewZoom + 0.25));
-      document.getElementById("zoomOut").addEventListener("click", () => setViewZoom(viewZoom - 0.25));
-      document.getElementById("zoomReset").addEventListener("click", () => setViewZoom(1));
-      document.getElementById("continueButton").addEventListener("click", () => {
-        showToast("Seat " + selectedSeat + " is ready for checkout.");
-      });
-      loadMovies();
+
+      makeCity();
+      resize();
+      updateMissionUI();
+      updateCamera();
+      updateHud();
+      window.addEventListener("resize", resize);
+      requestAnimationFrame(render);
     })();
   </script>
 </body>
